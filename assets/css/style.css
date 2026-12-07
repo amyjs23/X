@@ -157,7 +157,12 @@ input[type="submit"] {
 }
 
 /* Red checkbox/radio accents */
+/* Red checkbox/radio accents */
+
 input { accent-color: var(--red); }
+
+
+
 
 
 /* Footer */
