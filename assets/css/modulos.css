@@ -1,0 +1,151 @@
+/* =========================================================
+   Calendario de reuniones
+   ========================================================= */
+.t-levantamiento { --tc: #3b82f6; }
+.t-seguimiento   { --tc: #8b5cf6; }
+.t-capacitacion  { --tc: #10b981; }
+
+.cal-leyenda { display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
+               font-size: .78rem; color: var(--text-secondary); margin-bottom: 14px; }
+.cal-leyenda > span { display: inline-flex; align-items: center; gap: 6px; }
+.cal-nota { margin-left: auto; color: var(--text-muted); }
+.dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; background: var(--tc); }
+
+.cal-anio { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 8px; }
+.cal-mes { background: #f6f7fb; border: 1px solid transparent; border-radius: var(--radius-md);
+           padding: 8px 6px; min-height: 84px; }
+.cal-mes.hoy { background: #fff; border-color: var(--epsa-red); }
+.cal-mes-nombre { font-size: .62rem; font-weight: 700; letter-spacing: .06em;
+                  color: var(--text-muted); text-align: center; margin-bottom: 6px; }
+.cal-mes.hoy .cal-mes-nombre { color: var(--epsa-red); }
+.cal-chips { display: flex; flex-wrap: wrap; gap: 4px; justify-content: center; }
+.cal-chip { min-width: 22px; height: 22px; padding: 0 4px; border-radius: 6px; background: var(--tc);
+            color: #fff; font-size: .68rem; font-weight: 700; display: inline-grid; place-items: center;
+            cursor: default; }
+.cal-chip.pasada { opacity: .4; }
+.cal-mas { font-size: .68rem; color: var(--text-muted); align-self: center; }
+
+.reu-subtitulo { font-size: .7rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+                 color: var(--text-muted); margin: 22px 0 10px; }
+.reu-lista { display: flex; flex-direction: column; gap: 8px; }
+.reu-item { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+            padding: 8px 14px; background: #fff; border: 1px solid var(--border-color);
+            border-left: 4px solid var(--tc); border-radius: var(--radius-md); }
+.reu-fecha { text-align: center; line-height: 1.1; }
+.reu-fecha b { display: block; font-size: 1.2rem; font-weight: 600; }
+.reu-fecha span { font-size: .6rem; font-weight: 700; letter-spacing: .06em; color: var(--text-muted); }
+.reu-info strong { font-weight: 600; }
+.reu-tipo { font-size: .72rem; font-weight: 700; padding: 3px 11px; border-radius: 999px; white-space: nowrap;
+            background: color-mix(in srgb, var(--tc) 14%, #fff); color: var(--tc); }
+
+.sel-anio { width: auto; padding: 8px 12px; }
+.f-4 { grid-column: span 4; }
+.f-6 { grid-column: span 6; }
+textarea.input-epsa { min-height: 96px; resize: vertical; }
+
+/* =========================================================
+   Lista de pendientes
+   ========================================================= */
+.tgrupo { margin-bottom: 20px; }
+.tgrupo-titulo { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: .7rem;
+                 font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+.tgrupo-titulo.rojo { color: #d92b2b; }
+.tgrupo-titulo.azul { color: #3b82f6; }
+.tgrupo-n { background: #ececf2; color: var(--text-secondary); border-radius: 999px;
+            padding: 1px 8px; font-size: .68rem; }
+
+.tareas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.tarea { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto auto auto; gap: 14px;
+         align-items: center; padding: 10px 14px; background: #fff; border: 1px solid var(--border-color);
+         border-left: 4px solid #94a3b8; border-radius: var(--radius-md); transition: var(--transition-normal); }
+.tarea:hover { box-shadow: 0 4px 14px rgba(20, 21, 26, .07); }
+.tarea.urgente { border-left-color: #ef4444; }
+.tarea.alta    { border-left-color: #f59e0b; }
+.tarea.media   { border-left-color: #3b82f6; }
+.tarea.baja    { border-left-color: #94a3b8; }
+.tarea-form { margin: 0; }
+
+.chk { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #cfd2dc; background: #fff;
+       color: transparent; display: grid; place-items: center; cursor: pointer; padding: 0;
+       font-size: .9rem; transition: var(--transition-normal); }
+.chk:hover { border-color: #10b981; background: #10b981; color: #fff; }
+.chk.reabrir { color: var(--text-muted); }
+.chk.reabrir:hover { border-color: var(--epsa-red); background: var(--epsa-red); color: #fff; }
+
+.tarea-cuerpo { min-width: 0; }
+.tarea-titulo { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tarea-meta { font-size: .74rem; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tarea-fecha { font-size: .78rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap; }
+.tarea-fecha.vencida { color: #d92b2b; }
+.tarea-fecha.hoy { color: #f59e0b; }
+
+.sel-estado { border: 0; border-radius: 999px; padding: 5px 10px; font: inherit; font-size: .72rem;
+              font-weight: 700; cursor: pointer; outline: none; }
+.sel-estado.pendiente  { background: rgba(245, 158, 11, .14); color: #d97706; }
+.sel-estado.en_proceso { background: rgba(139, 92, 246, .12); color: #8b5cf6; }
+.sel-estado.en_espera  { background: rgba(236, 72, 153, .12); color: #db2777; }
+
+.tareas-hechas { margin-top: 6px; border-top: 1px solid var(--border-color); padding-top: 14px; }
+.tareas-hechas summary { cursor: pointer; font-size: .8rem; font-weight: 600; color: var(--text-secondary);
+                         margin-bottom: 10px; }
+.tarea.hecha { opacity: .7; border-left-color: #10b981; }
+.tarea.hecha .tarea-titulo { text-decoration: line-through; }
+
+a.tarea-titulo { display: block; color: inherit; text-decoration: none; }
+a.tarea-titulo:hover { color: var(--epsa-red); text-decoration: underline; }
+
+/* =========================================================
+   Detalle de un ajuste
+   ========================================================= */
+.det-cod { font-size: .8rem; }
+.det-titulo { font-size: 1.7rem; }
+.det-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
+.det-desc { line-height: 1.6; color: var(--text-secondary); white-space: normal; }
+.det-acciones { gap: 10px; }
+
+.det-datos { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 10px 12px; margin: 0;
+             align-items: center; font-size: .84rem; }
+.det-datos dt { font-size: .62rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+                color: var(--text-muted); }
+.det-datos dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+
+.nota-form { margin-bottom: 18px; padding-bottom: 18px; border-bottom: 1px solid var(--border-color); }
+.nota-form .form-acciones { margin-top: 10px; }
+.notas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+.nota { display: grid; grid-template-columns: 34px minmax(0, 1fr); gap: 12px; }
+.nota-avatar { width: 34px; height: 34px; border-radius: 50%; background: rgba(230, 57, 70, .1);
+               color: var(--epsa-red); display: grid; place-items: center; font-weight: 700; }
+.nota-cuerpo { background: #f6f7fb; border-radius: var(--radius-md); padding: 10px 14px; min-width: 0; }
+.nota-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 4px; }
+.nota-head span { font-size: .72rem; color: var(--text-muted); }
+.nota-texto { line-height: 1.55; overflow-wrap: anywhere; }
+
+.hist { list-style: none; margin: 0; padding: 0 0 0 16px; border-left: 2px solid var(--border-color); }
+.hist-item { position: relative; padding: 0 0 14px 4px; font-size: .8rem; }
+.hist-item::before { content: ''; position: absolute; left: -22px; top: 4px; width: 10px; height: 10px;
+                     border-radius: 50%; background: #cfd2dc; border: 2px solid #fff; }
+.hist-item.creado::before { background: #10b981; }
+.hist-item.nota::before   { background: #3b82f6; }
+.hist-item.cambio::before { background: var(--epsa-red); }
+.hist-item:last-child { padding-bottom: 0; }
+.hist-texto { color: var(--text-secondary); overflow-wrap: anywhere; }
+.hist-texto .bi { font-size: .7rem; color: var(--text-muted); margin: 0 2px; }
+.hist-ant { text-decoration: line-through; color: var(--text-muted); }
+.hist-fecha { font-size: .7rem; color: var(--text-muted); margin-top: 2px; }
+
+/* ---------- Pantallas pequeñas ---------- */
+@media (max-width: 1000px) {
+    .det-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 1100px) {
+    .cal-anio { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+}
+@media (max-width: 700px) {
+    .cal-anio { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .cal-nota { margin-left: 0; width: 100%; }
+    .f-4, .f-6 { grid-column: span 1; }
+    .tarea { grid-template-columns: 34px minmax(0, 1fr); }
+    .tarea .prio, .tarea .tarea-fecha, .tarea form:last-child { grid-column: 2; }
+    .reu-item { grid-template-columns: 44px minmax(0, 1fr); }
+    .reu-tipo { grid-column: 2; justify-self: start; }
+}

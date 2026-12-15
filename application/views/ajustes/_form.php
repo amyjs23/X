@@ -1,0 +1,57 @@
+<section class="card-epsa" id="nuevo">
+    <div class="card-head"><i class="bi bi-pencil-square"></i> Anotar un ajuste solicitado</div>
+
+    <?php $errores = validation_errors('<div>', '</div>'); ?>
+    <?php if ($errores): ?>
+        <div class="aviso-error"><?php echo $errores; ?></div>
+    <?php endif; ?>
+
+    <?php echo form_open('ajustes/crear', '', array('origen' => $origen)); ?>
+        <div class="form-grid">
+            <div class="f-3">
+                <label class="lbl-epsa" for="titulo">Título <span class="req">*</span></label>
+                <input class="input-epsa" type="text" id="titulo" name="titulo" placeholder="Ej: Automatizar el reporte semanal" value="<?php echo set_value('titulo'); ?>">
+            </div>
+            <div class="f-2">
+                <label class="lbl-epsa" for="departamento">Departamento solicitante <span class="req">*</span></label>
+                <select class="input-epsa" id="departamento" name="departamento">
+                    <option value="">Selecciona un departamento</option>
+                    <?php foreach ($departamentos as $d): ?>
+                        <option value="<?php echo html_escape($d['nombre']); ?>" <?php echo set_select('departamento', $d['nombre']); ?>>
+                            <?php echo html_escape($d['nombre']); ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="f-1">
+                <label class="lbl-epsa" for="prioridad">Prioridad <span class="req">*</span></label>
+                <select class="input-epsa" id="prioridad" name="prioridad">
+                    <option value="media"   <?php echo set_select('prioridad', 'media', TRUE); ?>>Media</option>
+                    <option value="urgente" <?php echo set_select('prioridad', 'urgente'); ?>>Urgente</option>
+                    <option value="alta"    <?php echo set_select('prioridad', 'alta'); ?>>Alta</option>
+                    <option value="baja"    <?php echo set_select('prioridad', 'baja'); ?>>Baja</option>
+                </select>
+            </div>
+
+            <div class="f-2">
+                <label class="lbl-epsa" for="solicitado_por">Solicitado por</label>
+                <input class="input-epsa" type="text" id="solicitado_por" name="solicitado_por" value="<?php echo set_value('solicitado_por'); ?>">
+            </div>
+            <div class="f-2">
+                <label class="lbl-epsa" for="modulo">Módulo / proceso</label>
+                <input class="input-epsa" type="text" id="modulo" name="modulo" value="<?php echo set_value('modulo'); ?>">
+            </div>
+            <div class="f-1">
+                <label class="lbl-epsa" for="responsable">Responsable</label>
+                <input class="input-epsa" type="text" id="responsable" name="responsable" value="<?php echo set_value('responsable'); ?>">
+            </div>
+            <div class="f-1">
+                <label class="lbl-epsa" for="fecha_limite">Fecha límite</label>
+                <input class="input-epsa" type="date" id="fecha_limite" name="fecha_limite" value="<?php echo set_value('fecha_limite'); ?>">
+            </div>
+        </div>
+        <div class="form-acciones">
+            <button type="submit" class="btn-epsa"><i class="bi bi-plus-lg"></i> Anotar</button>
+        </div>
+    </form>
+</section>
