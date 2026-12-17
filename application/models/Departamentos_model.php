@@ -24,26 +24,6 @@ class Departamentos_model extends CI_Model {
         return $this->db->get_where('departamentos', array('nombre' => $nombre))->row_array();
     }
 
-    // Todos los departamentos con sus conteos y la fecha de su última actividad (para el dashboard)
-    public function get_todos_con_stats()
-    {
-        $sql = "SELECT d.id, d.nombre,
-                    COUNT(a.id)                                                       AS total,
-                    COALESCE(SUM(a.estado <> 'completado'), 0)                        AS abiertos,
-                    COALESCE(SUM(a.estado = 'completado'), 0)                         AS completados,
-                    COALESCE(SUM(a.estado <> 'completado' AND a.fecha_limite < CURDATE()), 0) AS vencidos,
-                    COALESCE(SUM(a.estado = 'en_espera'), 0)                          AS en_espera,
-                    COUNT(DISTINCT a.modulo)                                          AS modulos,
-                    MAX(h.ultima)                                                     AS ultima_actividad
-                FROM departamentos d
-                LEFT JOIN ajustes a ON a.departamento = d.nombre
-                LEFT JOIN (SELECT ajuste_id, MAX(creado_en) AS ultima
-                           FROM ajustes_historial GROUP BY ajuste_id) h ON h.ajuste_id = a.id
-                GROUP BY d.id, d.nombre
-                ORDER BY d.nombre ASC";
-        return $this->db->query($sql)->result_array();
-    }
-
     // Conteos de un departamento, opcionalmente limitado a un módulo
     public function get_resumen($nombre, $modulo = FALSE)
     {

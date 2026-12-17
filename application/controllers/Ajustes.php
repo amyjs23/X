@@ -21,7 +21,6 @@ class Ajustes extends CI_Controller {
         $data['volver']      = 'ajustes';
         $data['resumen']     = $this->ajustes_model->get_resumen();
         $data['por_estado']  = $this->ajustes_model->get_por_estado();
-        $data['deptos']      = $this->departamentos_model->get_todos_con_stats();
         $data['anio']        = $anio;
         $data['tipos']       = $this->reuniones_model->tipos();
         $data['calendario']  = $this->reuniones_model->get_calendario($anio);

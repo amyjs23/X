@@ -24,6 +24,38 @@ if (!function_exists('depto_color'))
     }
 }
 
+// Ícono de Bootstrap Icons para cada departamento (los que no estén en la lista usan un edificio)
+if (!function_exists('depto_icono'))
+{
+    function depto_icono($nombre)
+    {
+        $iconos = array(
+            'Administración'           => 'bi-briefcase',
+            'Adquisiciones'            => 'bi-cart3',
+            'Aseguramiento de Calidad' => 'bi-shield-check',
+            'BIM / Arquitectura'       => 'bi-buildings',
+            'Control de Proyectos'     => 'bi-kanban',
+            'Dirección Ejecutiva'      => 'bi-person-badge',
+            'Electromecánica'          => 'bi-lightning-charge',
+            'Estructuras'              => 'bi-bricks',
+            'Finanzas'                 => 'bi-cash-coin',
+            'Geotecnia'                => 'bi-layers',
+            'Gerencia de Proyectos'    => 'bi-diagram-3',
+            'Gestion de Calidad'       => 'bi-patch-check',
+            'Hidrosanitaria'           => 'bi-droplet',
+            'Laboratorio'              => 'bi-eyedropper',
+            'Pavimentos'               => 'bi-signpost-2',
+            'Permisología'             => 'bi-file-earmark-check',
+            'PMO'                      => 'bi-clipboard-data',
+            'Propuestas'               => 'bi-file-earmark-text',
+            'Recursos Humanos'         => 'bi-people',
+            'Seguridad'                => 'bi-cone-striped',
+            'Transporte'               => 'bi-truck',
+        );
+        return isset($iconos[$nombre]) ? $iconos[$nombre] : 'bi-building';
+    }
+}
+
 // Nombres legibles de estados, prioridades y campos
 if (!function_exists('ajuste_etiquetas'))
 {

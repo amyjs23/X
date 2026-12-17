@@ -15,6 +15,12 @@ $max_prio   = max(1, max($por_prio));
     </div>
 </div>
 
+<nav class="depto-nav" id="departamentos" aria-label="Departamentos">
+    <?php foreach ($departamentos as $d): ?>
+        <a href="<?php echo site_url('departamentos/ver/' . $d['id']); ?>"><i class="bi <?php echo depto_icono($d['nombre']); ?>"></i><?php echo html_escape($d['nombre']); ?></a>
+    <?php endforeach; ?>
+</nav>
+
 <section class="kpi-row">
     <div class="kpi k-red"><div class="num"><?php echo $resumen['abiertos']; ?></div><div class="lbl">Abiertos</div></div>
     <div class="kpi k-red"><div class="num"><?php echo $resumen['urgentes']; ?></div><div class="lbl">Urgentes</div></div>
@@ -50,53 +56,5 @@ $max_prio   = max(1, max($por_prio));
         <?php endforeach; ?>
     </div>
 </section>
-
-<h2 class="seccion-titulo" id="departamentos"><i class="bi bi-diagram-3"></i> Departamentos
-    <input type="search" class="input-epsa depto-buscar" id="depto-buscar" placeholder="Buscar departamento…" aria-label="Buscar departamento">
-</h2>
-<section class="depto-grid">
-    <?php foreach ($deptos as $d): ?>
-        <a class="depto-card depto-link <?php echo ((int) $d['total'] === 0) ? 'sin-ajustes' : ''; ?>"
-           style="--c:<?php echo depto_color($d['nombre']); ?>"
-           href="<?php echo site_url('departamentos/ver/' . $d['id']); ?>"
-           data-nombre="<?php echo html_escape(mb_strtolower($d['nombre'])); ?>">
-            <div class="depto-head">
-                <span class="depto-ico"><i class="bi bi-building"></i></span>
-                <div class="depto-head-txt">
-                    <div class="depto-nombre"><?php echo html_escape($d['nombre']); ?></div>
-                    <div class="depto-sub">
-                        <?php echo (int) $d['total']; ?> ajuste(s) · <?php echo (int) $d['modulos']; ?> módulo(s)
-                    </div>
-                </div>
-                <i class="bi bi-chevron-right mod-flecha"></i>
-            </div>
-            <div class="depto-stats">
-                <div><b><?php echo (int) $d['abiertos']; ?></b><span>Abiertos</span></div>
-                <div class="rojo"><b><?php echo (int) $d['vencidos']; ?></b><span>Vencidos</span></div>
-                <div class="naranja"><b><?php echo (int) $d['en_espera']; ?></b><span>En espera</span></div>
-                <div class="verde"><b><?php echo (int) $d['completados']; ?></b><span>Hechos</span></div>
-            </div>
-            <div class="mod-ultima">
-                <i class="bi bi-clock-history"></i>
-                <?php echo $d['ultima_actividad'] ? 'Último cambio: ' . date('d/m/Y H:i', strtotime($d['ultima_actividad'])) : 'Sin actividad'; ?>
-            </div>
-        </a>
-    <?php endforeach; ?>
-</section>
-
-<script>
-(function () {
-    var buscar = document.getElementById('depto-buscar');
-    var cards  = document.querySelectorAll('.depto-link');
-    var norm   = function (s) { return s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(); };
-
-    buscar.addEventListener('input', function () {
-        var q = norm(buscar.value.trim());
-        cards.forEach(function (c) {
-            c.style.display = norm(c.getAttribute('data-nombre')).indexOf(q) === -1 ? 'none' : '';
-        });
-    });
-})();
-</script>
 
 <?php get_instance()->load->view('ajustes/_tareas'); ?>
