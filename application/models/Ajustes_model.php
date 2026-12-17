@@ -53,20 +53,6 @@ class Ajustes_model extends CI_Model {
         return $base;
     }
 
-    public function get_stats_depto()
-    {
-        $sql = "SELECT departamento,
-                    COUNT(*) AS abiertas,
-                    SUM(fecha_limite < CURDATE()) AS vencidas,
-                    SUM(fecha_limite BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 7 DAY)) AS semana,
-                    SUM(estado = 'en_espera') AS en_espera
-                FROM ajustes
-                WHERE estado <> 'completado'
-                GROUP BY departamento
-                ORDER BY abiertas DESC, departamento ASC";
-        return $this->db->query($sql)->result_array();
-    }
-
     public function get_departamentos()
     {
         return $this->db->order_by('nombre', 'ASC')->get('departamentos')->result_array();

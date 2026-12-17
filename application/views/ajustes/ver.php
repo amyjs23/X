@@ -20,16 +20,6 @@ if (!empty($a['fecha_limite']))
     }
 }
 
-// Convierte un valor guardado en el historial a texto legible
-$legible = function ($campo, $valor) use ($estados, $prioridades) {
-    if ($valor === NULL || $valor === '') { return '<em>vacío</em>'; }
-    if ($campo === 'estado' && isset($estados[$valor]))         { return $estados[$valor]; }
-    if ($campo === 'prioridad' && isset($prioridades[$valor]))  { return $prioridades[$valor]; }
-    if ($campo === 'fecha_limite')                              { return date('d/m/Y', strtotime($valor)); }
-    if ($campo === 'descripcion')                               { return html_escape(mb_strimwidth($valor, 0, 80, '…')); }
-    return html_escape($valor);
-};
-
 $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
 ?>
 
@@ -38,8 +28,13 @@ $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
         <span class="cod det-cod"><?php echo $codigo; ?></span>
         <h1 class="page-title det-titulo"><?php echo html_escape($a['titulo']); ?></h1>
         <p class="page-subtitle">
-            <?php echo html_escape($a['departamento']); ?>
-            <?php if ($a['modulo']): ?> · <?php echo html_escape($a['modulo']); ?><?php endif; ?>
+            <?php if ($depto): ?>
+                <a class="sub-link" href="<?php echo site_url('departamentos/ver/' . $depto['id']); ?>"><?php echo html_escape($a['departamento']); ?></a>
+                <?php if ($a['modulo']): ?> · <a class="sub-link" href="<?php echo site_url('departamentos/modulo/' . $depto['id']) . '?m=' . rawurlencode($a['modulo']); ?>"><?php echo html_escape($a['modulo']); ?></a><?php endif; ?>
+            <?php else: ?>
+                <?php echo html_escape($a['departamento']); ?>
+                <?php if ($a['modulo']): ?> · <?php echo html_escape($a['modulo']); ?><?php endif; ?>
+            <?php endif; ?>
             · Creado el <?php echo $fecha_hora($a['creado_en']); ?>
         </p>
     </div>
@@ -225,22 +220,7 @@ $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
                 <ol class="hist">
                     <?php foreach ($historial as $h): ?>
                         <li class="hist-item <?php echo $h['tipo']; ?>">
-                            <div class="hist-texto">
-                                <?php if ($h['tipo'] === 'creado'): ?>
-                                    Ajuste creado
-                                <?php elseif ($h['tipo'] === 'nota'): ?>
-                                    Nota agregada por <b><?php echo html_escape($h['valor_nuevo']); ?></b>
-                                <?php else: ?>
-                                    <b><?php echo isset($campos[$h['campo']]) ? $campos[$h['campo']] : html_escape($h['campo']); ?>:</b>
-                                    <?php if ($h['campo'] === 'descripcion'): ?>
-                                        actualizada
-                                    <?php else: ?>
-                                        <span class="hist-ant"><?php echo $legible($h['campo'], $h['valor_anterior']); ?></span>
-                                        <i class="bi bi-arrow-right"></i>
-                                        <?php echo $legible($h['campo'], $h['valor_nuevo']); ?>
-                                    <?php endif; ?>
-                                <?php endif; ?>
-                            </div>
+                            <div class="hist-texto"><?php echo historial_texto($h); ?></div>
                             <div class="hist-fecha"><?php echo $fecha_hora($h['creado_en']); ?></div>
                         </li>
                     <?php endforeach; ?>

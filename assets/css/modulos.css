@@ -133,9 +133,76 @@ a.tarea-titulo:hover { color: var(--epsa-red); text-decoration: underline; }
 .hist-ant { text-decoration: line-through; color: var(--text-muted); }
 .hist-fecha { font-size: .7rem; color: var(--text-muted); margin-top: 2px; }
 
+/* =========================================================
+   Dashboard de departamentos y páginas de departamento / módulo
+   ========================================================= */
+.depto-buscar { margin-left: auto; width: 240px; padding: 7px 12px; font-size: .8rem; font-weight: 400; }
+
+a.depto-card, a.mod-card { color: inherit; text-decoration: none; display: block;
+                           transition: var(--transition-normal); }
+a.depto-card:hover, a.mod-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(20, 21, 26, .09);
+                                       border-color: var(--c); }
+a.depto-card:focus-visible, a.mod-card:focus-visible { outline: 2px solid var(--c); outline-offset: 2px; }
+.depto-card.sin-ajustes { border-left-color: #d6d8e0; }
+.depto-card.sin-ajustes .depto-ico { filter: grayscale(1); opacity: .6; }
+.depto-card.sin-ajustes .depto-stats { opacity: .45; }
+.depto-head-txt { min-width: 0; flex: 1; }
+.depto-stats .verde b { color: #10b981; }
+
+.mod-flecha { margin-left: auto; color: var(--text-muted); transition: var(--transition-normal); }
+a:hover .mod-flecha { color: var(--c); transform: translateX(3px); }
+.mod-ultima { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-color);
+              font-size: .72rem; color: var(--text-muted); }
+
+.depto-ico.grande { width: 44px; height: 44px; border-radius: 12px; font-size: 1.3rem; }
+
+.migas { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: .78rem;
+         color: var(--text-muted); margin-bottom: 10px; }
+.migas a { color: var(--text-secondary); text-decoration: none; }
+.migas a:hover { color: var(--epsa-red); text-decoration: underline; }
+.migas .bi { font-size: .65rem; }
+.migas span { color: var(--text-primary); font-weight: 600; }
+
+.mod-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-bottom: 24px; }
+.mod-card { background: var(--bg-card); border: 1px solid var(--border-color); border-top: 4px solid var(--c);
+            border-radius: var(--radius-lg); padding: 14px 16px; box-shadow: 0 1px 3px rgba(20, 21, 26, .04); }
+.mod-card.sin-modulo { border-top-color: #cfd2dc; }
+.mod-head { display: flex; align-items: center; gap: 10px; }
+.mod-nombre { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mod-stats { display: flex; gap: 14px; margin-top: 12px; font-size: .74rem; color: var(--text-muted); }
+.mod-stats b { color: var(--text-primary); font-size: .95rem; margin-right: 2px; }
+.mod-stats .rojo b { color: #e63946; }
+.mod-stats .verde b { color: #10b981; }
+
+.tabla-link { color: inherit; text-decoration: none; }
+.tabla-link:hover strong { color: var(--epsa-red); text-decoration: underline; }
+a.cod { text-decoration: none; }
+a.cod:hover { text-decoration: underline; }
+.fila-hecha { opacity: .6; }
+.fila-hecha strong { text-decoration: line-through; }
+
+.act-dia { font-size: .64rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
+           color: var(--text-muted); margin: 14px 0 8px; }
+.act-dia:first-of-type { margin-top: 0; }
+.hist.act { margin-bottom: 4px; }
+.act-ajuste { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .8rem; font-weight: 600; margin-bottom: 2px; }
+.act-ajuste > a:first-child { color: var(--text-primary); text-decoration: none; min-width: 0; }
+.act-ajuste > a:first-child:hover { color: var(--epsa-red); }
+.act-ajuste .cod { font-size: .7rem; margin-right: 4px; }
+.act-modulo { font-size: .64rem; font-weight: 700; padding: 1px 8px; border-radius: 999px; text-decoration: none;
+              background: #f1f2f6; color: var(--text-secondary); }
+.act-modulo:hover { background: rgba(230, 57, 70, .1); color: var(--epsa-red); }
+
+.sub-link { color: inherit; text-decoration: underline; text-decoration-color: #cfd2dc; text-underline-offset: 3px; }
+.sub-link:hover { color: var(--epsa-red); text-decoration-color: currentColor; }
+
 /* ---------- Pantallas pequeñas ---------- */
 @media (max-width: 1000px) {
     .det-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 700px) {
+    .depto-buscar { margin-left: 0; width: 100%; }
+    .seccion-titulo { flex-wrap: wrap; }
 }
 @media (max-width: 1100px) {
     .cal-anio { grid-template-columns: repeat(6, minmax(0, 1fr)); }

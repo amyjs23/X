@@ -17,7 +17,7 @@
                 <select class="input-epsa" id="departamento" name="departamento">
                     <option value="">Selecciona un departamento</option>
                     <?php foreach ($departamentos as $d): ?>
-                        <option value="<?php echo html_escape($d['nombre']); ?>" <?php echo set_select('departamento', $d['nombre']); ?>>
+                        <option value="<?php echo html_escape($d['nombre']); ?>" <?php echo set_select('departamento', $d['nombre'], isset($preseleccion) && $preseleccion === $d['nombre']); ?>>
                             <?php echo html_escape($d['nombre']); ?>
                         </option>
                     <?php endforeach; ?>

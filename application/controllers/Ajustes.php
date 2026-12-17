@@ -6,8 +6,8 @@ class Ajustes extends CI_Controller {
     public function __construct()
     {
         parent::__construct();
-        $this->load->model(array('ajustes_model', 'reuniones_model'));
-        $this->load->helper(array('url', 'form'));
+        $this->load->model(array('ajustes_model', 'reuniones_model', 'departamentos_model'));
+        $this->load->helper(array('url', 'form', 'ajustes'));
         $this->load->library('form_validation');
     }
 
@@ -21,7 +21,7 @@ class Ajustes extends CI_Controller {
         $data['volver']      = 'ajustes';
         $data['resumen']     = $this->ajustes_model->get_resumen();
         $data['por_estado']  = $this->ajustes_model->get_por_estado();
-        $data['stats_depto'] = $this->ajustes_model->get_stats_depto();
+        $data['deptos']      = $this->departamentos_model->get_todos_con_stats();
         $data['anio']        = $anio;
         $data['tipos']       = $this->reuniones_model->tipos();
         $data['calendario']  = $this->reuniones_model->get_calendario($anio);
@@ -36,6 +36,8 @@ class Ajustes extends CI_Controller {
         $data = $this->_datos_comunes();
         $data['title']  = 'Nuevo ajuste';
         $data['origen'] = 'nuevo';
+        // Departamento preseleccionado cuando se llega desde la página de un departamento
+        $data['preseleccion'] = (string) $this->input->get('departamento');
 
         $this->_mostrar('ajustes/nuevo', $data);
     }
@@ -60,14 +62,14 @@ class Ajustes extends CI_Controller {
         }
 
         $data = $this->_datos_comunes();
-        $data['title']      = $this->_codigo($ajuste['id']) . ' · ' . $ajuste['titulo'];
+        $data['title']      = ajuste_codigo($ajuste['id']) . ' · ' . $ajuste['titulo'];
         $data['ajuste']     = $ajuste;
-        $data['codigo']     = $this->_codigo($ajuste['id']);
+        $data['codigo']     = ajuste_codigo($ajuste['id']);
+        $data['depto']      = $this->departamentos_model->get_por_nombre($ajuste['departamento']);
         $data['volver']     = 'ajustes/ver/' . $ajuste['id'];
         $data['notas']      = $this->ajustes_model->get_notas($ajuste['id']);
         $data['historial']  = $this->ajustes_model->get_historial($ajuste['id']);
-        $data['campos']     = $this->_nombres_campos();
-        $data['prioridades'] = array('urgente' => 'Urgente', 'alta' => 'Alta', 'media' => 'Media', 'baja' => 'Baja');
+        $data['prioridades'] = ajuste_etiquetas('prioridades');
 
         $this->_mostrar('ajustes/ver', $data);
     }
@@ -178,36 +180,10 @@ class Ajustes extends CI_Controller {
 
     // ---------- Ayudantes internos ----------
 
-    private function _codigo($id)
-    {
-        return 'AJ-' . str_pad($id, 4, '0', STR_PAD_LEFT);
-    }
-
-    // Nombres legibles de los campos para el historial
-    private function _nombres_campos()
-    {
-        return array(
-            'titulo'         => 'Título',
-            'departamento'   => 'Departamento',
-            'modulo'         => 'Módulo',
-            'solicitado_por' => 'Solicitado por',
-            'prioridad'      => 'Prioridad',
-            'estado'         => 'Estado',
-            'responsable'    => 'Responsable',
-            'fecha_limite'   => 'Fecha límite',
-            'descripcion'    => 'Descripción',
-        );
-    }
-
     private function _datos_comunes()
     {
         return array(
-            'estados' => array(
-                'pendiente'  => 'Pendiente',
-                'en_proceso' => 'En proceso',
-                'en_espera'  => 'En espera',
-                'completado' => 'Completado',
-            ),
+            'estados'       => ajuste_etiquetas('estados'),
             'departamentos' => $this->ajustes_model->get_departamentos(),
         );
     }
