@@ -101,7 +101,6 @@ textarea.input-epsa { min-height: 96px; resize: vertical; }
 .tgrupo-titulo { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: .7rem;
                  font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
 .tgrupo-titulo.rojo { color: #d92b2b; }
-.tgrupo-titulo.azul { color: #3b82f6; }
 .tgrupo-n { background: #ececf2; color: var(--text-secondary); border-radius: 999px;
             padding: 1px 8px; font-size: .68rem; }
 

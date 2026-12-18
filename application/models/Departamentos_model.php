@@ -42,7 +42,6 @@ class Departamentos_model extends CI_Model {
         $this->db->select("COUNT(*) AS total,
                            COALESCE(SUM(estado <> 'completado'), 0) AS abiertos,
                            COALESCE(SUM(estado = 'completado'), 0) AS completados,
-                           COALESCE(SUM(estado <> 'completado' AND fecha_limite < CURDATE()), 0) AS vencidos,
                            COALESCE(SUM(estado = 'en_proceso'), 0) AS en_proceso,
                            COALESCE(SUM(estado = 'en_espera'), 0) AS en_espera", FALSE);
         $this->db->where('departamento', $nombre);

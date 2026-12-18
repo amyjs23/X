@@ -18,28 +18,6 @@ class Ajustes_model extends CI_Model {
         return $this->db->get('ajustes')->result_array();
     }
 
-    public function get_resumen()
-    {
-        $sql = "SELECT
-                    COUNT(*) AS abiertos,
-                    SUM(prioridad = 'urgente') AS urgentes,
-                    SUM(fecha_limite < CURDATE()) AS vencidos,
-                    SUM(fecha_limite BETWEEN CURDATE() AND DATE_ADD(CURDATE(), INTERVAL 7 DAY)) AS semana,
-                    SUM(estado = 'en_proceso') AS en_proceso,
-                    SUM(estado = 'en_espera') AS en_espera,
-                    (SELECT COUNT(*) FROM ajustes WHERE estado = 'completado') AS completados
-                FROM ajustes
-                WHERE estado <> 'completado'";
-        $fila = $this->db->query($sql)->row_array();
-
-        $resumen = array();
-        foreach ($fila as $clave => $valor)
-        {
-            $resumen[$clave] = (int) $valor;
-        }
-        return $resumen;
-    }
-
     public function get_departamentos()
     {
         return $this->db->order_by('nombre', 'ASC')->get('departamentos')->result_array();

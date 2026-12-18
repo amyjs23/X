@@ -19,7 +19,6 @@ class Ajustes extends CI_Controller {
         $data['grupos']      = $this->_resumir($data['grupos'], 8);
         $data['resumen_inicio'] = TRUE;
         $data['volver']      = 'ajustes';
-        $data['resumen']     = $this->ajustes_model->get_resumen();
         $data['tipos']       = $this->reuniones_model->tipos();
         $data['semanas']     = $this->reuniones_model->get_semanas(date('Y-m-d'));
         $data['mas_adelante'] = $this->reuniones_model->contar_despues($data['semanas']);
@@ -211,27 +210,18 @@ class Ajustes extends CI_Controller {
         return $por_prio;
     }
 
-    // Reparte los pendientes en: vencidos, esta semana, más adelante y sin fecha
+    // Reparte los pendientes por prioridad, de urgente a baja
     private function _agrupar($abiertos)
     {
-        $hoy = date('Y-m-d');
-        $en7 = date('Y-m-d', strtotime('+7 days'));
-
-        $grupos = array(
-            'vencidos'  => array('titulo' => 'Vencidos',     'clase' => 'rojo', 'tareas' => array()),
-            'semana'    => array('titulo' => 'Esta semana',  'clase' => 'azul', 'tareas' => array()),
-            'despues'   => array('titulo' => 'Más adelante', 'clase' => '',     'tareas' => array()),
-            'sin_fecha' => array('titulo' => 'Sin fecha',    'clase' => '',     'tareas' => array()),
-        );
+        $grupos = array();
+        foreach (ajuste_etiquetas('prioridades') as $clave => $nombre)
+        {
+            $grupos[$clave] = array('titulo' => $nombre, 'clase' => ($clave === 'urgente') ? 'rojo' : '', 'tareas' => array());
+        }
 
         foreach ($abiertos as $t)
         {
-            if (empty($t['fecha_limite']))      { $k = 'sin_fecha'; }
-            elseif ($t['fecha_limite'] < $hoy)  { $k = 'vencidos'; }
-            elseif ($t['fecha_limite'] <= $en7) { $k = 'semana'; }
-            else                                { $k = 'despues'; }
-
-            $grupos[$k]['tareas'][] = $t;
+            $grupos[$t['prioridad']]['tareas'][] = $t;
         }
         return $grupos;
     }

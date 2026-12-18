@@ -6,19 +6,7 @@ $metodo       = get_instance()->router->fetch_method();
 $errores      = validation_errors('<div>', '</div>');
 $abrir_editar = ($metodo === 'editar' && $errores);
 
-// Texto de fecha límite
-$texto_fecha = 'Sin fecha';
-$clase_fecha = '';
-if (!empty($a['fecha_limite']))
-{
-    $texto_fecha = date('d/m/Y', strtotime($a['fecha_limite']));
-    $dif = (int) round((strtotime($a['fecha_limite']) - strtotime(date('Y-m-d'))) / 86400);
-    if ($a['estado'] !== 'completado')
-    {
-        if ($dif < 0)       { $texto_fecha .= ' · venció hace ' . abs($dif) . ' d'; $clase_fecha = 'vencida'; }
-        elseif ($dif === 0) { $texto_fecha .= ' · hoy'; $clase_fecha = 'hoy'; }
-    }
-}
+$texto_fecha = $a['fecha_limite'] ? date('d/m/Y', strtotime($a['fecha_limite'])) : 'Sin fecha';
 
 $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
 ?>
@@ -200,7 +188,7 @@ $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
                 <dd><span class="prio <?php echo $a['prioridad']; ?>"><?php echo $prioridades[$a['prioridad']]; ?></span></dd>
 
                 <dt>Fecha límite</dt>
-                <dd class="tarea-fecha <?php echo $clase_fecha; ?>"><?php echo $texto_fecha; ?></dd>
+                <dd class="tarea-fecha"><?php echo $texto_fecha; ?></dd>
 
                 <dt>Departamento</dt>
                 <dd><?php echo html_escape($a['departamento']); ?></dd>

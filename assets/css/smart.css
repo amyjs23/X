@@ -164,7 +164,6 @@ body {
 .sub { font-size: .74rem; color: var(--text-muted); }
 .cod { font-family: ui-monospace, Consolas, monospace; font-weight: 700; font-size: .78rem;
        color: var(--epsa-red); white-space: nowrap; }
-td.vencida { color: #d92b2b; font-weight: 700; }
 
 .prio { font-size: .74rem; font-weight: 700; white-space: nowrap; }
 .prio::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%;

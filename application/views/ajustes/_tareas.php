@@ -32,20 +32,8 @@ $resumen_inicio = !empty($resumen_inicio);
             <ul class="tareas">
                 <?php foreach ($g['tareas'] as $t): ?>
                     <?php
-                    // Texto de la fecha: Hoy, Mañana, Venció hace N d, o dd/mm
-                    $clase_fecha = '';
-                    if (empty($t['fecha_limite']))
-                    {
-                        $texto_fecha = 'Sin fecha';
-                    }
-                    else
-                    {
-                        $dif = (int) round((strtotime($t['fecha_limite']) - strtotime(date('Y-m-d'))) / 86400);
-                        if ($dif < 0)       { $texto_fecha = 'Venció hace ' . abs($dif) . ' d'; $clase_fecha = 'vencida'; }
-                        elseif ($dif === 0) { $texto_fecha = 'Hoy';    $clase_fecha = 'hoy'; }
-                        elseif ($dif === 1) { $texto_fecha = 'Mañana'; }
-                        else                { $texto_fecha = date('d/m', strtotime($t['fecha_limite'])); }
-                    }
+                    // La fecha límite es interna: se muestra solo como dato
+                    $texto_fecha = $t['fecha_limite'] ? date('d/m/Y', strtotime($t['fecha_limite'])) : 'Sin fecha';
 
                     $meta = array('AJ-' . str_pad($t['id'], 4, '0', STR_PAD_LEFT), html_escape($t['departamento']));
                     if ($t['modulo'])         { $meta[] = html_escape($t['modulo']); }
@@ -64,7 +52,7 @@ $resumen_inicio = !empty($resumen_inicio);
                         </div>
 
                         <span class="prio <?php echo $t['prioridad']; ?>"><?php echo ucfirst($t['prioridad']); ?></span>
-                        <span class="tarea-fecha <?php echo $clase_fecha; ?>"><?php echo $texto_fecha; ?></span>
+                        <span class="tarea-fecha"><?php echo $texto_fecha; ?></span>
 
                         <?php echo form_open('ajustes/estado', array('class' => 'tarea-form'), array('id' => $t['id'], 'volver' => $volver)); ?>
                             <select name="estado" class="sel-estado <?php echo $t['estado']; ?>" onchange="this.form.submit()">

@@ -2,7 +2,6 @@
 // Tabla de ajustes. Espera: $ajustes, $estados, $prioridades
 // Opcional: $mostrar_modulo (TRUE en la página del departamento)
 $mostrar_modulo = !empty($mostrar_modulo);
-$hoy = date('Y-m-d');
 ?>
 <?php if (empty($ajustes)): ?>
     <p class="vacio">No hay ajustes registrados.</p>
@@ -21,7 +20,6 @@ $hoy = date('Y-m-d');
             </thead>
             <tbody>
                 <?php foreach ($ajustes as $t): ?>
-                    <?php $vencida = ($t['estado'] !== 'completado' && $t['fecha_limite'] && $t['fecha_limite'] < $hoy); ?>
                     <tr class="<?php echo ($t['estado'] === 'completado') ? 'fila-hecha' : ''; ?>">
                         <td><a class="cod" href="<?php echo site_url('ajustes/ver/' . $t['id']); ?>"><?php echo ajuste_codigo($t['id']); ?></a></td>
                         <td>
@@ -33,7 +31,7 @@ $hoy = date('Y-m-d');
                         <?php endif; ?>
                         <td><span class="prio <?php echo $t['prioridad']; ?>"><?php echo $prioridades[$t['prioridad']]; ?></span></td>
                         <td><span class="pill <?php echo $t['estado']; ?>"><?php echo $estados[$t['estado']]; ?></span></td>
-                        <td class="<?php echo $vencida ? 'vencida' : ''; ?>">
+                        <td>
                             <?php echo $t['fecha_limite'] ? date('d/m/Y', strtotime($t['fecha_limite'])) : '<span class="sub">Sin fecha</span>'; ?>
                         </td>
                     </tr>
