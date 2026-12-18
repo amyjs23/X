@@ -68,6 +68,7 @@ window.Combo = (function () {
 
         // La opción vacía del select ("Selecciona…") se muestra como texto de ayuda
         function sincronizar() {
+            campo.disabled = flecha.disabled = origen.disabled;
             var o = origen.options[origen.selectedIndex];
             var vacia = Array.prototype.find.call(origen.options, function (x) { return x.value === ''; });
             campo.placeholder = vacia ? texto(vacia) : 'Busca o selecciona';

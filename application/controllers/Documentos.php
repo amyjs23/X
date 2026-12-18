@@ -2,40 +2,23 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
- * Documentos compartidos entre las cuentas con acceso. Todo aquí exige haber iniciado sesión.
+ * Documentos compartidos, organizados por departamento.
  */
 class Documentos extends CI_Controller {
-
-    private $usuario;
 
     public function __construct()
     {
         parent::__construct();
         $this->load->helper(array('url', 'form', 'ajustes', 'documentos'));
-        $this->load->library('sesion_privada');
-
-        $this->usuario = $this->sesion_privada->usuario();
-        if (!$this->usuario)
-        {
-            if ($this->input->is_ajax_request())
-            {
-                set_status_header(401);
-                header('Content-Type: application/json');
-                exit(json_encode(array('error' => 'Tu sesión terminó. Vuelve a entrar y reintenta.')));
-            }
-            redirect('acceso?volver=documentos');
-        }
-
-        $this->load->model(array('documentos_model', 'ajustes_model'));
-        $this->output->set_header('Cache-Control: no-store');
+        $this->load->model(array('documentos_model', 'ajustes_model', 'departamentos_model'));
     }
 
     public function index()
     {
-        $data['title']      = 'Documentos';
-        $data['usuario']    = $this->usuario;
-        $data['documentos'] = $this->documentos_model->get_lista();
-        $data['ajustes']    = $this->ajustes_model->get_abiertos();
+        $data['title']         = 'Documentos';
+        $data['grupos']        = $this->_por_departamento($this->documentos_model->get_lista());
+        $data['ajustes']       = $this->ajustes_model->get_abiertos();
+        $data['departamentos'] = $this->ajustes_model->get_departamentos();
 
         $this->load->view('layouts/header', $data);
         $this->load->view('documentos/index', $data);
@@ -56,6 +39,7 @@ class Documentos extends CI_Controller {
         $tamano = (int) $this->input->post('tamano');
         $desde  = (int) $this->input->post('desde');
         $ajuste = (int) $this->input->post('ajuste_id');
+        $depto  = (int) $this->input->post('departamento_id');
         $parte  = isset($_FILES['parte']) ? $_FILES['parte'] : NULL;
 
         if (!preg_match('/^[a-f0-9]{32}\z/', $subida) || $nombre === '')
@@ -70,13 +54,15 @@ class Documentos extends CI_Controller {
         {
             return $this->_json(array('error' => 'Ese ajuste ya no existe.'), 400);
         }
+        if ($depto && !$this->departamentos_model->get($depto))
+        {
+            return $this->_json(array('error' => 'Ese departamento ya no existe.'), 400);
+        }
         if (!$parte || $parte['error'] !== UPLOAD_ERR_OK || !is_uploaded_file($parte['tmp_name']))
         {
             return $this->_json(array('error' => 'No llegó una parte del archivo.'), 500);
         }
 
-        // Cada cuenta tiene sus propias subidas
-        $subida = $this->usuario['id'] . '_' . $subida;
         if ($desde === 0 && !$this->documentos_model->preparar($tamano))
         {
             return $this->_json(array('error' => 'No hay espacio suficiente en el servidor.'), 400);
@@ -98,7 +84,8 @@ class Documentos extends CI_Controller {
         $completo = ($recibido === $tamano);
         if ($completo && !$this->documentos_model->terminar($subida, array(
             'ajuste_id'  => $ajuste ?: NULL,
-            'usuario_id' => $this->usuario['id'],
+            // Con ajuste, el departamento es el del ajuste y no se guarda aparte
+            'departamento_id' => (!$ajuste && $depto) ? $depto : NULL,
             'nombre'     => $nombre,
             'tamano'     => $tamano,
         )))
@@ -118,8 +105,6 @@ class Documentos extends CI_Controller {
             show_404();
         }
 
-        // Libera la sesión para poder seguir usando el sistema mientras se descarga
-        session_write_close();
         set_time_limit(0);
         while (ob_get_level()) { ob_end_clean(); }
 
@@ -129,9 +114,21 @@ class Documentos extends CI_Controller {
         header('X-Content-Type-Options: nosniff');
         header('Content-Disposition: attachment; filename="' . $simple . "\"; filename*=UTF-8''" . rawurlencode($d['nombre']));
         header('Content-Length: ' . filesize($ruta));
-        header('Cache-Control: private, no-store');
         readfile($ruta);
         exit;
+    }
+
+    // Cambia el departamento de un archivo que no es de un ajuste (vacío = general)
+    public function mover($id = 0)
+    {
+        $d     = $this->_documento_o_404($id);
+        $depto = (int) $this->input->post('departamento_id');
+        if ($this->input->method() !== 'post' || $d['ajuste_id'] || ($depto && !$this->departamentos_model->get($depto)))
+        {
+            show_404();
+        }
+        $this->documentos_model->mover($d['id'], $depto ?: NULL);
+        redirect('documentos');
     }
 
     public function borrar($id = 0)
@@ -142,9 +139,21 @@ class Documentos extends CI_Controller {
         }
         $this->documentos_model->borrar($this->_documento_o_404($id));
 
-        // Se vuelve al ajuste si se borró desde allí
+        // Se vuelve al ajuste o al departamento si se borró desde allí
         $volver = (string) $this->input->post('volver');
-        redirect(preg_match('#^ajustes/ver/\d+\z#', $volver) ? $volver . '#documentos' : 'documentos');
+        redirect(preg_match('#^(ajustes|departamentos)/ver/\d+\z#', $volver) ? $volver . '#documentos' : 'documentos');
+    }
+
+    // [ nombre del departamento => documentos ]; '' son los generales y van primero
+    private function _por_departamento($documentos)
+    {
+        $grupos = array();
+        foreach ($documentos as $d)
+        {
+            $grupos[(string) $d['departamento']][] = $d;
+        }
+        uksort($grupos, 'strcoll');
+        return $grupos;
     }
 
     private function _documento_o_404($id)

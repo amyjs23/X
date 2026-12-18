@@ -5,12 +5,11 @@ $pestanas = array(
     'ajustes'       => array('Ajustes',       'bi-check2-square', 'ajustes/proximos'),
     'reuniones'     => array('Reuniones',     'bi-calendar3',    'reuniones'),
     'departamentos' => array('Departamentos', 'bi-building',     'departamentos'),
-    'documentos'    => array('Documentos',    'bi-lock',         'documentos'),
+    'documentos'    => array('Documentos',    'bi-folder2-open',         'documentos'),
 );
 
 $activa = strtolower(get_instance()->router->fetch_class());
 if ($activa === 'ajustes' && get_instance()->router->fetch_method() === 'index') { $activa = 'inicio'; }
-if ($activa === 'acceso') { $activa = 'documentos'; }
 ?>
 <header class="modulo">
     <a class="modulo-nombre" href="<?php echo site_url('ajustes'); ?>"><i class="bi bi-robot"></i> Inteligencia Artificial</a>

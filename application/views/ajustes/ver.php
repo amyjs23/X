@@ -134,16 +134,8 @@ $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
             </form>
         </section>
 
-        <!-- Archivos privados del ajuste -->
-        <section class="card-epsa" id="documentos">
-            <div class="card-head"><i class="bi bi-paperclip"></i> Archivos<?php if ($con_acceso): ?> <span class="tgrupo-n"><?php echo count($documentos); ?></span><?php endif; ?></div>
-            <?php if ($con_acceso): ?>
-                <?php if ($documentos) { get_instance()->load->view('documentos/_lista', array('volver' => 'ajustes/ver/' . $a['id'])); } ?>
-                <?php get_instance()->load->view('documentos/_subir', array('ajuste_fijo' => $a['id'])); ?>
-            <?php else: ?>
-                <p class="vacio"><i class="bi bi-lock"></i> Los archivos son privados. <a class="sub-link" href="<?php echo site_url('acceso') . '?volver=ajustes/ver/' . $a['id']; ?>">Entra con tu cuenta</a> para verlos o subir nuevos.</p>
-            <?php endif; ?>
-        </section>
+        <!-- Archivos del ajuste -->
+        <?php get_instance()->load->view('documentos/_seccion', array('volver' => 'ajustes/ver/' . $a['id'], 'ajuste_fijo' => $a['id'])); ?>
 
         <!-- Notas -->
         <section class="card-epsa" id="notas">

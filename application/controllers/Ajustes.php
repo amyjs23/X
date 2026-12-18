@@ -68,16 +68,9 @@ class Ajustes extends CI_Controller {
         $data['historial']  = $this->ajustes_model->get_historial($ajuste['id']);
         $data['prioridades'] = ajuste_etiquetas('prioridades');
 
-        // Los archivos del ajuste solo se consultan si entró una de las cuentas con acceso
-        $this->load->library('sesion_privada');
-        $data['con_acceso'] = (bool) $this->sesion_privada->usuario();
-        if ($data['con_acceso'])
-        {
-            $this->load->model('documentos_model');
-            $this->load->helper('documentos');
-            $this->output->set_header('Cache-Control: no-store');
-            $data['documentos'] = $this->documentos_model->get_lista($ajuste['id']);
-        }
+        $this->load->model('documentos_model');
+        $this->load->helper('documentos');
+        $data['documentos'] = $this->documentos_model->get_lista($ajuste['id']);
 
         $this->_mostrar('ajustes/ver', $data);
     }

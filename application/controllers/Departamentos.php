@@ -31,6 +31,10 @@ class Departamentos extends CI_Controller {
         $data['ajustes']   = $this->departamentos_model->get_ajustes($depto['nombre']);
         $data['actividad'] = $this->departamentos_model->get_actividad($depto['nombre']);
 
+        $this->load->model('documentos_model');
+        $this->load->helper('documentos');
+        $data['documentos'] = $this->documentos_model->get_de_departamento($depto['nombre']);
+
         $this->_mostrar('departamentos/ver', $data);
     }
 

@@ -1,5 +1,5 @@
 /**
- * Documentos privados: sube archivos por partes (los pesados pasan y se retoman si falla la red).
+ * Documentos compartidos: sube archivos por partes (los pesados pasan y se retoman si falla la red).
  */
 (function () {
     'use strict';
@@ -8,6 +8,7 @@
     var caja  = document.getElementById('doc-subir');
     var zona  = document.getElementById('doc-zona');
     var campo = document.getElementById('doc-archivos');
+    var depto = document.getElementById('doc-departamento');
     var cola  = [];
     var subiendo  = false;
     var problemas = 0;
@@ -45,6 +46,7 @@
         datos.append('tamano', item.archivo.size);
         datos.append('desde', item.desde);
         datos.append('ajuste_id', item.ajuste);
+        datos.append('departamento_id', item.departamento);
         datos.append('parte', item.archivo.slice(item.desde, item.desde + PARTE), 'parte');
         return fetch(caja.dataset.url, { method: 'POST', body: datos, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
     }
@@ -114,7 +116,8 @@
 
     function agregar(archivos) {
         Array.prototype.forEach.call(archivos, function (archivo) {
-            var item = { archivo: archivo, id: identificador(), desde: 0, ajuste: document.getElementById('doc-ajuste').value, fila: crearFila(archivo) };
+            var item = { archivo: archivo, id: identificador(), desde: 0, ajuste: document.getElementById('doc-ajuste').value,
+                         departamento: depto.value, fila: crearFila(archivo) };
             if (!archivo.size) { marcarError(item, 'Está vacío o es una carpeta.', false); }
             else if (archivo.size > Number(caja.dataset.maximo)) { marcarError(item, 'Pesa demasiado.', false); }
             else { cola.push(item); }
@@ -136,8 +139,47 @@
         if (subiendo) { e.preventDefault(); e.returnValue = ''; }
     });
 
+    /* ---------- Departamentos (página general) ---------- */
+
+    if (document.getElementById('doc-mover')) {
+        // Al elegir un ajuste, el departamento es el de ese ajuste
+        document.getElementById('doc-ajuste').addEventListener('change', function () {
+            var nombre = this.options[this.selectedIndex].dataset.departamento;
+            if (nombre || depto.disabled) {
+                var o = Array.prototype.find.call(depto.options, function (x) { return x.value && x.textContent.trim() === nombre; });
+                depto.value = o ? o.value : '';
+            }
+            depto.disabled = !!nombre;
+            depto.dispatchEvent(new Event('change'));
+        });
+
+        var chips = document.querySelectorAll('#doc-compartidos [data-ver]');
+        chips.forEach(function (chip) {
+            chip.addEventListener('click', function () {
+                chips.forEach(function (c) { c.classList.toggle('activo', c === chip); });
+                document.querySelectorAll('[data-depto]').forEach(function (g) {
+                    g.hidden = chip.dataset.ver !== '*' && g.dataset.depto !== chip.dataset.ver;
+                });
+            });
+        });
+
+        var mover = document.getElementById('doc-mover');
+        document.querySelectorAll('[data-mover]').forEach(function (boton) {
+            boton.addEventListener('click', function () {
+                var select = mover.querySelector('select');
+                mover.action = boton.dataset.mover;
+                select.value = boton.dataset.actual;
+                select.dispatchEvent(new Event('change'));
+                boton.closest('.doc').appendChild(mover);
+                mover.hidden = false;
+                mover.querySelector('input[role=combobox]').focus();
+            });
+        });
+        document.getElementById('doc-mover-cancelar').addEventListener('click', function () { mover.hidden = true; });
+    }
+
     document.addEventListener('submit', function (e) {
         var nombre = e.target.dataset.borrar;
-        if (nombre && !window.confirm('¿Eliminar "' + nombre + '"? Se borra para los dos y no se puede deshacer.')) { e.preventDefault(); }
+        if (nombre && !window.confirm('¿Eliminar "' + nombre + '"? No se puede deshacer.')) { e.preventDefault(); }
     });
 })();

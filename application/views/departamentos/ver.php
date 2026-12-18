@@ -52,6 +52,8 @@ $fmt = function ($dt) { return $dt ? date('d/m/Y H:i', strtotime($dt)) : 'Sin ac
     </section>
 <?php endif; ?>
 
+<?php get_instance()->load->view('documentos/_seccion', array('volver' => 'departamentos/ver/' . $depto['id'], 'depto_fijo' => $depto['id'])); ?>
+
 <div class="det-layout">
     <section class="card-epsa">
         <div class="card-head"><i class="bi bi-list-check"></i> Ajustes del departamento <span class="tgrupo-n"><?php echo count($ajustes); ?></span></div>

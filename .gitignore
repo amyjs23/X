@@ -31,5 +31,5 @@ user_guide_src/cilexer/pycilexer.egg-info/*
 /tests/tests/
 /tests/results/
 
-# Documentos privados subidos por los usuarios
+# Documentos subidos por los usuarios
 application/documentos/

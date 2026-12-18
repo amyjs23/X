@@ -1,18 +1,32 @@
 <?php
-// Zona para subir archivos. Espera: $ajuste_fijo (id) o $ajustes (lista para elegir)
+// Zona para subir archivos. Espera: $ajuste_fijo o $depto_fijo (id), o $ajustes y $departamentos (listas para elegir)
 $js = 'assets/js/documentos.js';
 ?>
 <div class="doc-subir" id="doc-subir" data-url="<?php echo site_url('documentos/subir'); ?>" data-maximo="<?php echo Documentos_model::TAMANO_MAXIMO; ?>">
-    <?php if (empty($ajuste_fijo)): ?>
-        <label class="lbl-epsa" for="doc-ajuste">¿A qué ajuste corresponde?</label>
-        <select class="input-epsa doc-ajuste" id="doc-ajuste" data-buscar>
-            <option value="">Ninguno, es un documento general</option>
-            <?php foreach ($ajustes as $a): ?>
-                <option value="<?php echo $a['id']; ?>"><?php echo ajuste_codigo($a['id']) . ' · ' . html_escape($a['titulo']); ?></option>
+    <?php if (empty($ajuste_fijo) && empty($depto_fijo)): ?>
+        <div class="doc-destino">
+        <div>
+        <label class="lbl-epsa" for="doc-departamento">Departamento</label>
+        <select class="input-epsa" id="doc-departamento" data-buscar>
+            <option value="">General, para todos los departamentos</option>
+            <?php foreach ($departamentos as $d): ?>
+                <option value="<?php echo $d['id']; ?>"><?php echo html_escape($d['nombre']); ?></option>
             <?php endforeach; ?>
         </select>
+        </div>
+        <div>
+        <label class="lbl-epsa" for="doc-ajuste">Ajuste (opcional)</label>
+        <select class="input-epsa" id="doc-ajuste" data-buscar>
+            <option value="">Ninguno</option>
+            <?php foreach ($ajustes as $a): ?>
+                <option value="<?php echo $a['id']; ?>" data-departamento="<?php echo html_escape($a['departamento']); ?>"><?php echo ajuste_codigo($a['id']) . ' · ' . html_escape($a['titulo']); ?></option>
+            <?php endforeach; ?>
+        </select>
+        </div>
+        </div>
     <?php else: ?>
-        <input type="hidden" id="doc-ajuste" value="<?php echo (int) $ajuste_fijo; ?>">
+        <input type="hidden" id="doc-ajuste" value="<?php echo empty($ajuste_fijo) ? '' : (int) $ajuste_fijo; ?>">
+        <input type="hidden" id="doc-departamento" value="<?php echo empty($depto_fijo) ? '' : (int) $depto_fijo; ?>">
     <?php endif; ?>
 
     <label class="doc-zona" id="doc-zona">
@@ -24,4 +38,4 @@ $js = 'assets/js/documentos.js';
     <div id="doc-cola" role="status"></div>
 </div>
 
-<script src="<?php echo base_url($js) . '?v=' . filemtime(FCPATH . $js); ?>"></script>
+<script defer src="<?php echo base_url($js) . '?v=' . filemtime(FCPATH . $js); ?>"></script>

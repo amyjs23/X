@@ -304,14 +304,10 @@ textarea.tx-texto { min-height: 300px; line-height: 1.6; }
 .combo-lista li:hover, .combo-lista li.marcada { background: rgba(230, 57, 70, .07); color: var(--epsa-red); }
 .combo-lista li[aria-selected=true] { font-weight: 600; color: var(--epsa-red); }
 .combo-lista li.combo-nada { color: var(--text-muted); background: none; cursor: default; }
-#doc-subir > .combo { margin-bottom: 14px; }
 
 /* =========================================================
-   Documentos privados y acceso
+   Documentos compartidos
    ========================================================= */
-.acceso { max-width: 420px; margin: 6vh auto 0; }
-.acceso .input-epsa, .acceso-cuenta .input-epsa { margin-bottom: 14px; }
-
 .doc-zona { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 24px;
             text-align: center; cursor: pointer; border: 2px dashed var(--border-color); border-radius: var(--radius-md);
             background: var(--input-bg); color: var(--text-secondary); transition: var(--transition-normal); }
@@ -326,7 +322,13 @@ textarea.tx-texto { min-height: 300px; line-height: 1.6; }
 .doc-estado { color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .doc-progreso.error .doc-estado { color: #d92b2b; }
 .tareas + .doc-subir { margin-top: 14px; }
-.tarea.doc { grid-template-columns: 34px minmax(0, 1fr) auto auto; gap: 10px; }
+.tarea.doc { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; }
+.doc-acciones { display: flex; gap: 4px; }
+.doc-destino { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+.doc-depto { display: flex; align-items: center; gap: 10px; margin: 0 0 10px; font-size: .92rem; font-weight: 600; }
+.tarea.doc .doc-mover { grid-column: 1 / -1; display: flex; gap: 8px; padding-top: 10px; border-top: 1px solid var(--border-color); }
+.doc-mover .combo { flex: 1; }
+.input-epsa:disabled { opacity: .65; cursor: not-allowed; }
 .doc-ico { font-size: 1.4rem; color: var(--epsa-red); justify-self: center; }
 a.btn-ico { text-decoration: none; }
 
@@ -357,8 +359,10 @@ a.btn-ico { text-decoration: none; }
     .cab-accion { margin-left: 0; }
     .f-4, .f-6 { grid-column: span 1; }
     .tarea { grid-template-columns: 34px minmax(0, 1fr); }
-    .tarea.doc { grid-template-columns: 28px minmax(0, 1fr) auto auto; }
-    .tarea.doc form:last-child { grid-column: 4; }
+    .tarea.doc { grid-template-columns: 28px minmax(0, 1fr) auto; }
+    .doc-destino { grid-template-columns: minmax(0, 1fr); }
+    .tarea.doc .doc-mover { flex-wrap: wrap; }
+    .doc-mover .combo { flex-basis: 100%; }
     .tarea .prio, .tarea .tarea-fecha, .tarea form:last-child { grid-column: 2; }
     .reu-item { grid-template-columns: 44px minmax(0, 1fr); }
     .reu-tipo { grid-column: 2; justify-self: start; }

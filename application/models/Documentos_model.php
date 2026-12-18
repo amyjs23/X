@@ -2,7 +2,7 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
- * Documentos privados. El contenido vive en application/documentos (carpeta que Apache no
+ * Documentos compartidos. El contenido vive en application/documentos (carpeta que Apache no
  * sirve directamente) con un nombre aleatorio; solo se entrega a través del controlador.
  */
 class Documentos_model extends CI_Model {
@@ -20,19 +20,29 @@ class Documentos_model extends CI_Model {
 
     // ---------- Consultas ----------
 
-    // Todos los documentos, o solo los de un ajuste; primero los más recientes
+    // Todos los documentos, o solo los de un ajuste; primero los más recientes.
+    // 'departamento' es el del ajuste o, si no tiene ajuste, el que se eligió (NULL = general)
     public function get_lista($ajuste_id = NULL)
     {
-        $this->db->select('d.*, u.nombre AS autor, a.titulo AS ajuste');
+        $this->db->select('d.*, a.titulo AS ajuste,
+                           IF(d.ajuste_id IS NULL, p.nombre, a.departamento) AS departamento', FALSE);
         $this->db->from('documentos d');
-        $this->db->join('usuarios u', 'u.id = d.usuario_id');
         $this->db->join('ajustes a', 'a.id = d.ajuste_id', 'left');
+        $this->db->join('departamentos p', 'p.id = d.departamento_id', 'left');
         if ($ajuste_id !== NULL)
         {
             $this->db->where('d.ajuste_id', (int) $ajuste_id);
         }
         $this->db->order_by('d.creado_en', 'DESC')->order_by('d.id', 'DESC');
         return $this->db->get()->result_array();
+    }
+
+    // Los de un departamento, incluidos los que se subieron en sus ajustes
+    public function get_de_departamento($nombre)
+    {
+        return array_values(array_filter($this->get_lista(), function ($d) use ($nombre) {
+            return $d['departamento'] === $nombre;
+        }));
     }
 
     public function get($id)
@@ -88,6 +98,12 @@ class Documentos_model extends CI_Model {
             return FALSE;
         }
         return $this->db->insert('documentos', $datos);
+    }
+
+    // $departamento_id NULL = archivo general
+    public function mover($id, $departamento_id)
+    {
+        return $this->db->where('id', (int) $id)->update('documentos', array('departamento_id' => $departamento_id));
     }
 
     public function borrar($documento)
