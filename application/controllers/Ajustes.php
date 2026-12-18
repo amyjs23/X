@@ -16,9 +16,10 @@ class Ajustes extends CI_Controller {
     {
         $data = array_merge($this->_datos_comunes(), $this->_datos_tareas());
         $data['title']       = 'Inteligencia Artificial';
+        $data['grupos']      = $this->_resumir($data['grupos'], 8);
+        $data['resumen_inicio'] = TRUE;
         $data['volver']      = 'ajustes';
         $data['resumen']     = $this->ajustes_model->get_resumen();
-        $data['por_estado']  = $this->ajustes_model->get_por_estado();
         $data['tipos']       = $this->reuniones_model->tipos();
         $data['semanas']     = $this->reuniones_model->get_semanas(date('Y-m-d'));
         $data['mas_adelante'] = $this->reuniones_model->contar_despues($data['semanas']);
@@ -42,7 +43,7 @@ class Ajustes extends CI_Controller {
     public function proximos()
     {
         $data = array_merge($this->_datos_comunes(), $this->_datos_tareas());
-        $data['title']  = 'Pendientes';
+        $data['title']  = 'Ajustes';
         $data['volver'] = 'ajustes/proximos';
 
         $this->_mostrar('ajustes/proximos', $data);
@@ -238,6 +239,27 @@ class Ajustes extends CI_Controller {
             else                                { $k = 'despues'; }
 
             $grupos[$k]['tareas'][] = $t;
+        }
+        return $grupos;
+    }
+
+    // Para Inicio: todos los urgentes y, hasta llegar a $limite, los que siguen en el orden de los grupos
+    private function _resumir($grupos, $limite)
+    {
+        $cupo = $limite;
+        foreach ($grupos as $g)
+        {
+            $cupo -= count(array_keys(array_column($g['tareas'], 'prioridad'), 'urgente', TRUE));
+        }
+
+        foreach ($grupos as $k => $g)
+        {
+            $elegidas = array();
+            foreach ($g['tareas'] as $t)
+            {
+                if ($t['prioridad'] === 'urgente' || $cupo-- > 0) { $elegidas[] = $t; }
+            }
+            $grupos[$k]['tareas'] = $elegidas;
         }
         return $grupos;
     }

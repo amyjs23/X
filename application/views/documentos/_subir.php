@@ -5,7 +5,7 @@ $js = 'assets/js/documentos.js';
 <div class="doc-subir" id="doc-subir" data-url="<?php echo site_url('documentos/subir'); ?>" data-maximo="<?php echo Documentos_model::TAMANO_MAXIMO; ?>">
     <?php if (empty($ajuste_fijo)): ?>
         <label class="lbl-epsa" for="doc-ajuste">¿A qué ajuste corresponde?</label>
-        <select class="input-epsa doc-ajuste" id="doc-ajuste">
+        <select class="input-epsa doc-ajuste" id="doc-ajuste" data-buscar>
             <option value="">Ninguno, es un documento general</option>
             <?php foreach ($ajustes as $a): ?>
                 <option value="<?php echo $a['id']; ?>"><?php echo ajuste_codigo($a['id']) . ' · ' . html_escape($a['titulo']); ?></option>

@@ -1,17 +1,9 @@
-<nav class="migas">
-    <a href="<?php echo site_url('ajustes'); ?>">Inteligencia Artificial</a>
-    <i class="bi bi-chevron-right"></i>
-    <span>Reuniones</span>
-</nav>
-
 <div class="page-header">
     <div class="page-header-left">
         <h1 class="page-title"><i class="bi bi-calendar3 page-ico"></i>Reuniones</h1>
-        <p class="page-subtitle">Levantamientos, seguimientos y capacitaciones del Departamento de IA.</p>
     </div>
     <div class="page-header-right">
         <a class="btn-epsa" href="<?php echo site_url('reuniones/nueva'); ?>"><i class="bi bi-plus-lg"></i> Nueva reunión</a>
-        <a class="btn-epsa btn-ghost" href="<?php echo site_url('ajustes'); ?>"><i class="bi bi-arrow-left"></i> Volver</a>
     </div>
 </div>
 

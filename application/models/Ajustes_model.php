@@ -40,19 +40,6 @@ class Ajustes_model extends CI_Model {
         return $resumen;
     }
 
-    public function get_por_estado()
-    {
-        $base = array('pendiente' => 0, 'en_proceso' => 0, 'en_espera' => 0, 'completado' => 0);
-
-        $this->db->select('estado, COUNT(*) AS n', FALSE);
-        $this->db->group_by('estado');
-        foreach ($this->db->get('ajustes')->result_array() as $f)
-        {
-            $base[$f['estado']] = (int) $f['n'];
-        }
-        return $base;
-    }
-
     public function get_departamentos()
     {
         return $this->db->order_by('nombre', 'ASC')->get('departamentos')->result_array();

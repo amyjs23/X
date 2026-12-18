@@ -289,6 +289,7 @@
                 $('sug-filas').appendChild(fila);
             });
             $('sug-titulo').textContent = n === 1 ? 'Se encontró 1 posible asignación.' : 'Se encontraron ' + n + ' posibles asignaciones.';
+            Combo.activar($('sug-filas'));
             $('sug').hidden = false;
         }).catch(function () {
             cerrarSugerencias('No se pudieron generar las asignaciones. Vuelve a intentar.');

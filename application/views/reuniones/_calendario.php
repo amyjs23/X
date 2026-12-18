@@ -33,7 +33,7 @@ $enlace_semana = function ($dias) use ($semanas) {
         <?php foreach ($tipos as $clave => $nombre): ?>
             <span class="t-<?php echo $clave; ?>"><i class="dot"></i> <?php echo $nombre; ?></span>
         <?php endforeach; ?>
-        <span class="cal-nota">Abre una reunión para ver su detalle y transcribirla.</span>
+        <?php if (!empty($navegar)): ?><span class="cal-nota">Abre una reunión para ver su detalle y transcribirla.</span><?php endif; ?>
     </div>
 
     <?php foreach ($semanas as $s): ?>

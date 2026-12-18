@@ -1,9 +1,3 @@
-<nav class="migas">
-    <a href="<?php echo site_url('ajustes'); ?>">Inteligencia Artificial</a>
-    <i class="bi bi-chevron-right"></i>
-    <span>Documentos</span>
-</nav>
-
 <div class="page-header">
     <div class="page-header-left">
         <h1 class="page-title"><i class="bi bi-folder2-open page-ico"></i>Documentos</h1>
@@ -14,7 +8,6 @@
         <?php echo form_open('acceso/salir', array('class' => 'tarea-form')); ?>
             <button type="submit" class="btn-epsa btn-ghost"><i class="bi bi-box-arrow-right"></i> Cerrar sesión</button>
         </form>
-        <a class="btn-epsa btn-ghost" href="<?php echo site_url('ajustes'); ?>"><i class="bi bi-arrow-left"></i> Volver</a>
     </div>
 </div>
 

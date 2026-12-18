@@ -6,8 +6,6 @@ $volver = $editando ? 'reuniones/ver/' . $r['id'] : 'reuniones';
 $filas = $r['participantes'] ?: array(array('nombre' => '', 'departamento' => NULL));
 ?>
 <nav class="migas">
-    <a href="<?php echo site_url('ajustes'); ?>">Inteligencia Artificial</a>
-    <i class="bi bi-chevron-right"></i>
     <a href="<?php echo site_url('reuniones'); ?>">Reuniones</a>
     <i class="bi bi-chevron-right"></i>
     <span><?php echo $title; ?></span>
@@ -65,7 +63,7 @@ $filas = $r['participantes'] ?: array(array('nombre' => '', 'departamento' => NU
 
             <div class="f-2">
                 <label class="lbl-epsa" for="departamento">Departamento</label>
-                <select class="input-epsa" id="departamento" name="departamento">
+                <select class="input-epsa" id="departamento" name="departamento" data-buscar>
                     <option value="">Sin departamento específico</option>
                     <?php foreach ($departamentos as $d): ?>
                         <option value="<?php echo html_escape($d['nombre']); ?>" <?php echo set_select('departamento', $d['nombre'], $d['nombre'] === $r['departamento']); ?>>
@@ -85,7 +83,7 @@ $filas = $r['participantes'] ?: array(array('nombre' => '', 'departamento' => NU
                     <?php foreach ($filas as $p): ?>
                         <div class="persona-fila">
                             <input class="input-epsa" type="text" name="persona[]" maxlength="100" list="lista-personas" placeholder="Nombre y apellido" aria-label="Nombre de la persona" value="<?php echo html_escape($p['nombre']); ?>">
-                            <select class="input-epsa" name="persona_depto[]" aria-label="Departamento de la persona">
+                            <select class="input-epsa" name="persona_depto[]" data-buscar aria-label="Departamento de la persona">
                                 <option value="">Mismo departamento de la reunión</option>
                                 <?php foreach ($departamentos as $d): ?>
                                     <option value="<?php echo html_escape($d['nombre']); ?>" <?php echo ($d['nombre'] === $p['departamento']) ? 'selected' : ''; ?>><?php echo html_escape($d['nombre']); ?></option>
@@ -121,14 +119,22 @@ $filas = $r['participantes'] ?: array(array('nombre' => '', 'departamento' => NU
     var caja = document.getElementById('personas');
 
     function limpiar(fila) {
-        fila.querySelector('input').value = '';
-        fila.querySelector('select').selectedIndex = 0;
+        var select = fila.querySelector('select');
+        fila.querySelector('[name="persona[]"]').value = '';
+        select.selectedIndex = 0;
+        select.dispatchEvent(new Event('change'));
         return fila;
     }
 
+    // Fila en blanco, copiada antes de que combo.js active los campos
+    var molde = caja.lastElementChild.cloneNode(true);
+    molde.querySelector('input').setAttribute('value', '');
+    molde.querySelectorAll('option[selected]').forEach(function (o) { o.removeAttribute('selected'); });
+
     document.getElementById('agregar-persona').addEventListener('click', function () {
-        var fila = limpiar(caja.lastElementChild.cloneNode(true));
+        var fila = molde.cloneNode(true);
         caja.appendChild(fila);
+        Combo.activar(fila);
         fila.querySelector('input').focus();
     });
 

@@ -1,0 +1,23 @@
+<?php
+// Nombre del módulo y sus pestañas, iguales en todas las páginas. La activa sale del controlador.
+$pestanas = array(
+    'inicio'        => array('Inicio',        'bi-house',        'ajustes'),
+    'ajustes'       => array('Ajustes',       'bi-check2-square', 'ajustes/proximos'),
+    'reuniones'     => array('Reuniones',     'bi-calendar3',    'reuniones'),
+    'departamentos' => array('Departamentos', 'bi-building',     'departamentos'),
+    'documentos'    => array('Documentos',    'bi-lock',         'documentos'),
+);
+
+$activa = strtolower(get_instance()->router->fetch_class());
+if ($activa === 'ajustes' && get_instance()->router->fetch_method() === 'index') { $activa = 'inicio'; }
+if ($activa === 'acceso') { $activa = 'documentos'; }
+?>
+<header class="modulo">
+    <a class="modulo-nombre" href="<?php echo site_url('ajustes'); ?>"><i class="bi bi-robot"></i> Inteligencia Artificial</a>
+    <p class="modulo-sub">Ajustes pendientes en los módulos y procesos de otros departamentos. Seguimiento compartido del departamento.</p>
+    <nav class="pestanas" aria-label="Secciones del módulo">
+        <?php foreach ($pestanas as $clave => $p): ?>
+            <a href="<?php echo site_url($p[2]); ?>"<?php echo ($clave === $activa) ? ' class="activa" aria-current="page"' : ''; ?>><i class="bi <?php echo $p[1]; ?>"></i><?php echo $p[0]; ?></a>
+        <?php endforeach; ?>
+    </nav>
+</header>

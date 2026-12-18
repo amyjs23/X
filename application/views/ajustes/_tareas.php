@@ -1,15 +1,25 @@
+<?php
+// Lista de ajustes abiertos. $resumen_inicio (opcional): versión corta de Inicio, sin filtros ni completados
+$resumen_inicio = !empty($resumen_inicio);
+?>
 <section class="card-epsa" id="pendientes">
-    <div class="card-head"><i class="bi bi-check2-square"></i> Pendientes</div>
+    <div class="card-head"><i class="bi bi-check2-square"></i> Pendientes
+        <?php if ($resumen_inicio && $abiertos): ?>
+            <a class="ver-todos" href="<?php echo site_url('ajustes/proximos'); ?>">Ver todos (<?php echo count($abiertos); ?>) <i class="bi bi-chevron-right"></i></a>
+        <?php endif; ?>
+    </div>
 
+    <?php if (!$resumen_inicio): ?>
     <div class="chips">
         <button type="button" class="chip activo" data-prio="todas"><b><?php echo count($abiertos); ?></b> Todas</button>
         <?php foreach ($por_prio as $clave => $n): ?>
             <button type="button" class="chip" data-prio="<?php echo $clave; ?>"><b><?php echo $n; ?></b> <?php echo ucfirst($clave); ?></button>
         <?php endforeach; ?>
     </div>
+    <?php endif; ?>
 
     <?php if (empty($abiertos)): ?>
-        <p class="vacio">El Departamento de IA no tiene ajustes pendientes.</p>
+        <p class="vacio">No hay ajustes pendientes.</p>
     <?php endif; ?>
 
     <?php foreach ($grupos as $g): ?>
@@ -69,7 +79,7 @@
         </div>
     <?php endforeach; ?>
 
-    <?php if (!empty($completados)): ?>
+    <?php if (!$resumen_inicio && !empty($completados)): ?>
         <details class="tareas-hechas">
             <summary>Completados recientes (<?php echo count($completados); ?>)</summary>
             <ul class="tareas">
@@ -92,6 +102,7 @@
     <?php endif; ?>
 </section>
 
+<?php if (!$resumen_inicio): ?>
 <script>
 (function () {
     var chips  = document.querySelectorAll('#pendientes .chip[data-prio]');
@@ -120,3 +131,4 @@
     });
 })();
 </script>
+<?php endif; ?>

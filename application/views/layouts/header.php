@@ -17,3 +17,4 @@
         <a class="activo" href="<?php echo site_url('ajustes'); ?>" title="Inteligencia Artificial"><i class="bi-robot"></i></a>
     </aside>
     <main class="smart-main">
+        <?php get_instance()->load->view('layouts/_pestanas'); ?>

@@ -13,8 +13,6 @@ $enlace = preg_match('#^https?://\S+$#i', (string) $r['lugar']);
 $js     = 'assets/js/reunion.js';
 ?>
 <nav class="migas">
-    <a href="<?php echo site_url('ajustes'); ?>">Inteligencia Artificial</a>
-    <i class="bi bi-chevron-right"></i>
     <a href="<?php echo site_url('reuniones'); ?>">Reuniones</a>
     <i class="bi bi-chevron-right"></i>
     <span><?php echo html_escape($r['titulo']); ?></span>

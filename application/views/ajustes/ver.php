@@ -23,9 +23,14 @@ if (!empty($a['fecha_limite']))
 $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
 ?>
 
+<nav class="migas">
+    <a href="<?php echo site_url('ajustes/proximos'); ?>">Ajustes</a>
+    <i class="bi bi-chevron-right"></i>
+    <span><?php echo $codigo; ?></span>
+</nav>
+
 <div class="page-header">
     <div class="page-header-left">
-        <span class="cod det-cod"><?php echo $codigo; ?></span>
         <h1 class="page-title det-titulo"><?php echo html_escape($a['titulo']); ?></h1>
         <p class="page-subtitle">
             <?php if ($depto): ?>
@@ -40,7 +45,7 @@ $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
     </div>
     <div class="page-header-right">
         <button type="button" class="btn-epsa btn-ghost" id="btn-editar"><i class="bi bi-pencil"></i> Editar</button>
-        <a class="btn-epsa btn-ghost" href="<?php echo site_url('ajustes/proximos'); ?>"><i class="bi bi-arrow-left"></i> Pendientes</a>
+        <a class="btn-epsa btn-ghost" href="<?php echo site_url('ajustes/proximos'); ?>"><i class="bi bi-arrow-left"></i> Ajustes</a>
     </div>
 </div>
 
@@ -74,7 +79,7 @@ $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
                     </div>
                     <div class="f-2">
                         <label class="lbl-epsa" for="departamento">Departamento <span class="req">*</span></label>
-                        <select class="input-epsa" id="departamento" name="departamento">
+                        <select class="input-epsa" id="departamento" name="departamento" data-buscar>
                             <?php foreach ($departamentos as $d): ?>
                                 <option value="<?php echo html_escape($d['nombre']); ?>" <?php echo set_select('departamento', $d['nombre'], $d['nombre'] === $a['departamento']); ?>>
                                     <?php echo html_escape($d['nombre']); ?>

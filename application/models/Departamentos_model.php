@@ -19,6 +19,18 @@ class Departamentos_model extends CI_Model {
         return $this->db->get_where('departamentos', array('id' => (int) $id))->row_array();
     }
 
+    // Todos los departamentos con sus ajustes abiertos y totales; primero los que tienen más abiertos
+    public function get_todos_con_conteo()
+    {
+        $sql = "SELECT d.id, d.nombre, COUNT(a.id) AS total,
+                    COALESCE(SUM(a.estado <> 'completado'), 0) AS abiertos
+                FROM departamentos d
+                LEFT JOIN ajustes a ON a.departamento = d.nombre
+                GROUP BY d.id, d.nombre
+                ORDER BY abiertos DESC, d.nombre ASC";
+        return $this->db->query($sql)->result_array();
+    }
+
     public function get_por_nombre($nombre)
     {
         return $this->db->get_where('departamentos', array('nombre' => $nombre))->row_array();

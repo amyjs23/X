@@ -14,7 +14,7 @@
             </div>
             <div class="f-2">
                 <label class="lbl-epsa" for="departamento">Departamento solicitante <span class="req">*</span></label>
-                <select class="input-epsa" id="departamento" name="departamento">
+                <select class="input-epsa" id="departamento" name="departamento" data-buscar>
                     <option value="">Selecciona un departamento</option>
                     <?php foreach ($departamentos as $d): ?>
                         <option value="<?php echo html_escape($d['nombre']); ?>" <?php echo set_select('departamento', $d['nombre'], isset($preseleccion) && $preseleccion === $d['nombre']); ?>>

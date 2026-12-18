@@ -1,8 +1,6 @@
 <?php $url_depto = site_url('departamentos/ver/' . $depto['id']); ?>
 <nav class="migas">
-    <a href="<?php echo site_url('ajustes'); ?>">Inteligencia Artificial</a>
-    <i class="bi bi-chevron-right"></i>
-    <a href="<?php echo site_url('ajustes#departamentos'); ?>">Departamentos</a>
+    <a href="<?php echo site_url('departamentos'); ?>">Departamentos</a>
     <i class="bi bi-chevron-right"></i>
     <a href="<?php echo $url_depto; ?>"><?php echo html_escape($depto['nombre']); ?></a>
     <i class="bi bi-chevron-right"></i>

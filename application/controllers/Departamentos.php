@@ -10,10 +10,13 @@ class Departamentos extends CI_Controller {
         $this->load->helper(array('url', 'form', 'ajustes'));
     }
 
-    // La lista de departamentos vive en el dashboard de la pantalla principal
+    // Todos los departamentos, con buscador
     public function index()
     {
-        redirect('ajustes#departamentos');
+        $this->_mostrar('departamentos/index', array(
+            'title'         => 'Departamentos',
+            'departamentos' => $this->departamentos_model->get_todos_con_conteo(),
+        ));
     }
 
     // Página de un departamento: módulos, ajustes y actividad
