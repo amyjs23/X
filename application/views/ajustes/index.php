@@ -31,29 +31,31 @@ $max_prio   = max(1, max($por_prio));
     <div class="kpi k-green"><div class="num"><?php echo $resumen['completados']; ?></div><div class="lbl">Completados</div></div>
 </section>
 
-<?php get_instance()->load->view('reuniones/_calendario'); ?>
+<section class="fila-cal">
+    <?php get_instance()->load->view('reuniones/_calendario'); ?>
 
-<section class="dos-col">
-    <div class="card-epsa">
-        <div class="card-head"><i class="bi bi-pie-chart"></i> Ajustes por estado</div>
-        <?php foreach ($estados as $clave => $nombre): ?>
-            <div class="barra-fila">
-                <span><?php echo $nombre; ?></span>
-                <div class="barra-pista"><i class="f-<?php echo $clave; ?>" style="width:<?php echo round($por_estado[$clave] / $max_estado * 100); ?>%"></i></div>
-                <b><?php echo $por_estado[$clave]; ?></b>
-            </div>
-        <?php endforeach; ?>
-    </div>
+    <div class="fila-cal-graficas">
+        <div class="card-epsa">
+            <div class="card-head"><i class="bi bi-pie-chart"></i> Ajustes por estado</div>
+            <?php foreach ($estados as $clave => $nombre): ?>
+                <div class="barra-fila">
+                    <span><?php echo $nombre; ?></span>
+                    <div class="barra-pista"><i class="f-<?php echo $clave; ?>" style="width:<?php echo round($por_estado[$clave] / $max_estado * 100); ?>%"></i></div>
+                    <b><?php echo $por_estado[$clave]; ?></b>
+                </div>
+            <?php endforeach; ?>
+        </div>
 
-    <div class="card-epsa">
-        <div class="card-head"><i class="bi bi-bar-chart"></i> Abiertos por prioridad</div>
-        <?php foreach ($por_prio as $clave => $n): ?>
-            <div class="barra-fila">
-                <span><?php echo ucfirst($clave); ?></span>
-                <div class="barra-pista"><i class="f-<?php echo $clave; ?>" style="width:<?php echo round($n / $max_prio * 100); ?>%"></i></div>
-                <b><?php echo $n; ?></b>
-            </div>
-        <?php endforeach; ?>
+        <div class="card-epsa">
+            <div class="card-head"><i class="bi bi-bar-chart"></i> Abiertos por prioridad</div>
+            <?php foreach ($por_prio as $clave => $n): ?>
+                <div class="barra-fila">
+                    <span><?php echo ucfirst($clave); ?></span>
+                    <div class="barra-pista"><i class="f-<?php echo $clave; ?>" style="width:<?php echo round($n / $max_prio * 100); ?>%"></i></div>
+                    <b><?php echo $n; ?></b>
+                </div>
+            <?php endforeach; ?>
+        </div>
     </div>
 </section>
 

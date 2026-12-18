@@ -1,6 +1,9 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+// Hora local de la empresa: el php.ini de XAMPP usa Europe/Berlin y adelantaba el "hoy" por las noches
+date_default_timezone_set('America/Santo_Domingo');
+
 /*
 |--------------------------------------------------------------------------
 | Base Site URL

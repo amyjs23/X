@@ -7,24 +7,21 @@ class Ajustes extends CI_Controller {
     {
         parent::__construct();
         $this->load->model(array('ajustes_model', 'reuniones_model', 'departamentos_model'));
-        $this->load->helper(array('url', 'form', 'ajustes'));
+        $this->load->helper(array('url', 'form', 'ajustes', 'reuniones'));
         $this->load->library('form_validation');
     }
 
     // Pantalla principal
     public function index()
     {
-        $anio = (int) date('Y');
-
         $data = array_merge($this->_datos_comunes(), $this->_datos_tareas());
         $data['title']       = 'Departamento de IA';
         $data['volver']      = 'ajustes';
         $data['resumen']     = $this->ajustes_model->get_resumen();
         $data['por_estado']  = $this->ajustes_model->get_por_estado();
-        $data['anio']        = $anio;
         $data['tipos']       = $this->reuniones_model->tipos();
-        $data['calendario']  = $this->reuniones_model->get_calendario($anio);
-        $data['proximas']    = $this->reuniones_model->get_proximas(5);
+        $data['semanas']     = $this->reuniones_model->get_semanas(date('Y-m-d'));
+        $data['mas_adelante'] = $this->reuniones_model->contar_despues($data['semanas']);
 
         $this->_mostrar('ajustes/index', $data);
     }
