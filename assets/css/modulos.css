@@ -364,28 +364,39 @@ a.chip { text-decoration: none; }
 .inf-cab span { font-size: .78rem; color: var(--text-secondary); }
 .inf-cab h2 { margin: 2px 0 0; font-size: 1.6rem; font-weight: 600; }
 .inf-resumen { margin: 0; font-size: 1.05rem; }
-.inf-seccion { margin-top: 28px; }
-.inf-seccion h3 { margin: 0 0 10px; font-size: 1.1rem; font-weight: 600; color: var(--epsa-red-dark); }
-.inf-seccion h3 .sub { font-weight: 500; }
+/* Título a la izquierda y contenido a la derecha, con una línea entre secciones */
+.inf-seccion { position: relative; margin-top: 28px; padding: 24px 0 0 200px; min-height: 76px; border-top: 1px solid #d5d7e0; }
+.inf-seccion h3 { position: absolute; left: 0; top: 22px; width: 176px; margin: 0; font-size: 1.1rem; line-height: 1.35;
+                  font-weight: 600; color: var(--epsa-red-dark); }
+.inf-seccion h3 .sub { display: block; font-weight: 500; }
+.inf-seccion > :nth-child(2) { margin-top: 0; }
 .inf-seccion h4 { margin: 0; font-size: .92rem; font-weight: 600; }
 .inf-seccion p { margin: 6px 0; }
 .inf-seccion ul { margin: 4px 0 0; padding-left: 20px; }
 .inf-seccion .sub { color: var(--text-secondary); }
-.inf-depto + .inf-depto { margin-top: 12px; }
-.inf-ini { padding: 12px 0; border-top: 1px solid var(--border-color); }
-.inf-ini:first-of-type { border-top: 0; padding-top: 0; }
-.inf-ini-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.inf-seccion li + li { margin-top: 4px; }
+.inf-depto + .inf-depto { margin-top: 16px; }
+.inf-ini + .inf-ini { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-color); }
+.inf-ini-cab h4 { display: inline; margin-right: 4px; }
 .inf-ini .ini-avance { margin-top: 8px; }
+.inf-notas { margin-top: 16px; padding-left: 12px; border-left: 3px solid var(--border-color);
+             font-size: .84rem; color: var(--text-secondary); }
 
 @media print {
-    @page { size: letter; margin: 16mm 15mm; }
+    /* Sin margen de página el navegador no agrega su fecha, título, dirección ni número de hoja.
+       El margen lo pone el informe, y box-decoration-break lo repite en cada hoja. */
+    @page { size: letter; margin: 0; }
+    html { font-size: 13.5px; }
     body { background: #fff; }
     .smart-side, .modulo, .no-imprimir { display: none !important; }
     .smart-shell { display: block; }
     .smart-main { padding: 0; }
-    .informe { max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none; font-size: 10.5pt; }
-    .inf-depto, .inf-ini, .inf-seccion li { break-inside: avoid; }
-    .inf-seccion h3, .inf-seccion h4 { break-after: avoid; }
+    .informe { max-width: none; margin: 0; padding: 16mm 15mm; border: 0; box-shadow: none; font-size: 10pt;
+               -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+    .inf-seccion { margin-top: 22px; padding-top: 20px; padding-left: 170px; }
+    .inf-seccion h3 { top: 18px; width: 150px; }
+    .inf-depto, .inf-ini, .inf-notas, .inf-seccion li { break-inside: avoid; }
+    .inf-seccion h4, .inf-seccion > p { break-after: avoid; }
     .barra-pista, .barra-pista i, .pill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
 
@@ -416,6 +427,8 @@ a.chip { text-decoration: none; }
     .cab-accion { margin-left: 0; }
     .f-4, .f-6 { grid-column: span 1; }
     .informe { padding: 22px 18px; }
+    .inf-seccion { padding-left: 0; }
+    .inf-seccion h3 { position: static; width: auto; margin-bottom: 12px; }
     .tarea { grid-template-columns: 34px minmax(0, 1fr); }
     .tarea.doc { grid-template-columns: 28px minmax(0, 1fr) auto; }
     .doc-destino { grid-template-columns: minmax(0, 1fr); }

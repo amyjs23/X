@@ -83,14 +83,6 @@ class Reuniones_model extends CI_Model {
         return $this->_con_participantes($this->db->get('reuniones')->result_array());
     }
 
-    // Reuniones entre dos fechas (ambas incluidas), en orden
-    public function get_entre($desde, $hasta)
-    {
-        $this->_select_lista();
-        $this->db->where('fecha >=', $desde)->where('fecha <=', $hasta)->order_by('fecha', 'ASC')->order_by('hora', 'ASC');
-        return $this->_con_participantes($this->db->get('reuniones')->result_array());
-    }
-
     public function get_de_iniciativa($iniciativa_id)
     {
         $this->_select_lista();

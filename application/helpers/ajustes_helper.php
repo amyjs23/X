@@ -82,6 +82,15 @@ if (!function_exists('ajuste_etiquetas'))
                 'piloto'     => 'Piloto',
                 'en_uso'     => 'En uso',
             ),
+            // Qué significa cada etiqueta, para quien lee el informe mensual
+            'significados' => array(
+                'idea'       => 'propuesta registrada, aún sin empezar.',
+                'analisis'   => 'se estudia cómo funciona hoy el proceso y qué solución conviene.',
+                'desarrollo' => 'la solución se está construyendo.',
+                'piloto'     => 'la solución se prueba con un grupo pequeño antes de extenderla.',
+                'en_uso'     => 'la solución ya se usa en el trabajo diario.',
+                'en_espera'  => 'el trabajo está detenido hasta recibir una respuesta, aprobación o información.',
+            ),
             'campos' => array(
                 'titulo'         => 'Título',
                 'departamento'   => 'Departamento',

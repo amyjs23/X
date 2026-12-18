@@ -3,28 +3,24 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
  * Informe mensual para Dirección Ejecutiva: informes?mes=AAAA-MM
- * Solo muestra resultados; prioridades, fechas límite, notas y transcripciones son internas.
+ * Solo muestra resultados; prioridades, fechas límite, notas y reuniones son internas.
  */
 class Informes extends CI_Controller {
-
-    const DEPARTAMENTO_PROPIO = 'Inteligencia Artificial';
 
     public function __construct()
     {
         parent::__construct();
-        $this->load->model(array('informes_model', 'iniciativas_model', 'ajustes_model', 'reuniones_model'));
+        $this->load->model(array('informes_model', 'iniciativas_model', 'ajustes_model'));
         $this->load->helper(array('url', 'form', 'ajustes', 'reuniones'));
     }
 
     public function index()
     {
-        $hoy   = date('Y-m-d');
         $mes   = $this->_mes_valido($this->input->get('mes'));
         $desde = $mes . '-01';
         $fin   = date('Y-m-t', strtotime($desde));
 
         $completados = $this->informes_model->get_completados($desde, $fin);
-        $reuniones   = $this->reuniones_model->get_entre($desde, min($fin, $hoy));
         $iniciativas = $this->iniciativas_model->get_lista();
 
         $data = array(
@@ -35,12 +31,9 @@ class Informes extends CI_Controller {
             'en_curso'     => $this->_por_departamento($this->ajustes_model->get_abiertos()),
             'iniciativas'  => $iniciativas,
             'etapas'       => ajuste_etiquetas('etapas'),
-            'reuniones'    => $reuniones,
-            'proximas'     => $this->reuniones_model->get_despues($hoy, 10),
-            'tipos'        => $this->reuniones_model->tipos(),
+            'significados' => ajuste_etiquetas('significados'),
             'n_completados' => count($completados),
             'n_marcha'     => count(array_intersect(array_column($iniciativas, 'etapa'), array('analisis', 'desarrollo', 'piloto'))),
-            'n_deptos'     => count($this->_atendidos($completados, $reuniones)),
         );
 
         $this->load->view('layouts/header', $data);
@@ -78,16 +71,5 @@ class Informes extends CI_Controller {
         }
         uksort($grupos, 'strcoll');
         return $grupos;
-    }
-
-    // Departamentos con ajustes completados o reuniones en el mes, sin contar el propio
-    private function _atendidos($completados, $reuniones)
-    {
-        $deptos = array_column($completados, 'departamento');
-        foreach ($reuniones as $r)
-        {
-            $deptos = array_merge($deptos, reunion_deptos($r));
-        }
-        return array_diff(array_unique($deptos), array(self::DEPARTAMENTO_PROPIO));
     }
 }

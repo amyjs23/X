@@ -2,11 +2,9 @@
 // Informe mensual, pensado para imprimirse. Las secciones vacías no aparecen.
 $n = function ($cantidad, $uno, $varios) { return '<b>' . $cantidad . '</b> ' . ($cantidad === 1 ? $uno : $varios); };
 
-$cifras = array();
-if ($n_completados) { $cifras[] = $n($n_completados, 'ajuste completado', 'ajustes completados'); }
-if ($reuniones)     { $cifras[] = $n(count($reuniones), 'reunión realizada', 'reuniones realizadas'); }
-
-$por_tipo = array_count_values(array_column($reuniones, 'tipo'));
+// Etiquetas que aparecen en este informe: solo esas se explican
+$etapas_usadas = array_intersect_key($etapas, array_flip(array_column($iniciativas, 'etapa')));
+$hay_espera    = $en_curso && in_array('en_espera', array_column(array_merge(...array_values($en_curso)), 'estado'), TRUE);
 ?>
 <div class="page-header no-imprimir">
     <div class="page-header-left">
@@ -32,11 +30,11 @@ $por_tipo = array_count_values(array_column($reuniones, 'tipo'));
     </header>
 
     <p class="inf-resumen">
-        <?php if ($n_completados || $reuniones): ?>
-            En <?php echo mes_largo($mes . '-01'); ?> se trabajó con <?php echo $n($n_deptos, 'departamento', 'departamentos'); ?>:
-            <?php echo implode(' y ', $cifras); ?>.
+        <?php if ($completados): ?>
+            En <?php echo mes_largo($mes . '-01'); ?> se <?php echo ($n_completados === 1) ? 'completó' : 'completaron'; ?>
+            <?php echo $n($n_completados, 'ajuste', 'ajustes'); ?> para <?php echo $n(count($completados), 'departamento', 'departamentos'); ?>.
         <?php else: ?>
-            En <?php echo mes_largo($mes . '-01'); ?> no hay ajustes completados ni reuniones registradas.
+            En <?php echo mes_largo($mes . '-01'); ?> no hay ajustes completados.
         <?php endif; ?>
         <?php if ($n_marcha): ?>
             Hoy hay <?php echo $n($n_marcha, 'iniciativa en marcha', 'iniciativas en marcha'); ?>.
@@ -73,6 +71,9 @@ $por_tipo = array_count_values(array_column($reuniones, 'tipo'));
                     <?php if ($i['total']) { get_instance()->load->view('iniciativas/_avance', array('total' => $i['total'], 'completados' => $i['completados'])); } ?>
                 </div>
             <?php endforeach; ?>
+            <div class="inf-notas">
+                <?php foreach ($etapas_usadas as $clave => $nombre): ?><div><b><?php echo $nombre; ?>:</b> <?php echo $significados[$clave]; ?></div><?php endforeach; ?>
+            </div>
         </section>
     <?php endif; ?>
 
@@ -89,33 +90,9 @@ $por_tipo = array_count_values(array_column($reuniones, 'tipo'));
                     </ul>
                 </div>
             <?php endforeach; ?>
-        </section>
-    <?php endif; ?>
-
-    <?php if ($reuniones): ?>
-        <section class="inf-seccion">
-            <h3>Reuniones del mes</h3>
-            <p>
-                <?php $partes = array(); ?>
-                <?php foreach ($tipos as $clave => $nombre) { if (isset($por_tipo[$clave])) { $partes[] = $nombre . ': <b>' . $por_tipo[$clave] . '</b>'; } } ?>
-                <?php echo implode(' · ', $partes); ?>
-            </p>
-            <ul>
-                <?php foreach ($reuniones as $r): ?>
-                    <li><?php echo date('d/m', strtotime($r['fecha'])); ?> · <?php echo html_escape($r['titulo']); ?><?php if ($d = reunion_deptos($r)): ?> <span class="sub">(<?php echo html_escape(implode(', ', $d)); ?>)</span><?php endif; ?></li>
-                <?php endforeach; ?>
-            </ul>
-        </section>
-    <?php endif; ?>
-
-    <?php if ($proximas): ?>
-        <section class="inf-seccion">
-            <h3>Próximas reuniones</h3>
-            <ul>
-                <?php foreach ($proximas as $r): ?>
-                    <li><?php echo date('d/m/Y', strtotime($r['fecha'])); ?> · <?php echo html_escape($r['titulo']); ?><?php if ($d = reunion_deptos($r)): ?> <span class="sub">(<?php echo html_escape(implode(', ', $d)); ?>)</span><?php endif; ?></li>
-                <?php endforeach; ?>
-            </ul>
+            <?php if ($hay_espera): ?>
+                <div class="inf-notas"><b>En espera:</b> <?php echo $significados['en_espera']; ?></div>
+            <?php endif; ?>
         </section>
     <?php endif; ?>
 </article>
