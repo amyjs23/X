@@ -125,7 +125,7 @@ class Ajustes extends CI_Controller {
             show_404();
         }
 
-        $this->form_validation->set_rules('autor', 'Autor', 'required|max_length[100]');
+        $this->form_validation->set_rules('autor', 'Quién escribe', 'required|max_length[100]');
         $this->form_validation->set_rules('nota', 'Nota', 'required|max_length[5000]');
 
         if ($this->form_validation->run() === FALSE)
