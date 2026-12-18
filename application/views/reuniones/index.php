@@ -1,5 +1,5 @@
 <nav class="migas">
-    <a href="<?php echo site_url('ajustes'); ?>">Departamento de IA</a>
+    <a href="<?php echo site_url('ajustes'); ?>">Inteligencia Artificial</a>
     <i class="bi bi-chevron-right"></i>
     <span>Reuniones</span>
 </nav>

@@ -78,6 +78,14 @@ class Reuniones extends CI_Controller {
         $this->_formulario('reuniones/editar/' . $reunion['id'], $reunion);
     }
 
+    // Elimina la reunión junto con sus personas, transcripción y asignaciones
+    public function borrar($id = 0)
+    {
+        $reunion = $this->_reunion_post($id);
+        $this->reuniones_model->borrar($reunion['id']);
+        redirect('reuniones?semana=' . $reunion['fecha']);
+    }
+
     // ---------- Contenido de la reunión ----------
 
     // Guarda los temas discutidos (uno por línea)

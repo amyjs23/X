@@ -304,9 +304,9 @@
 
     document.addEventListener('submit', function (e) {
         var form = e.target;
+        if (form.dataset.confirmar && !window.confirm(form.dataset.confirmar)) { e.preventDefault(); return; }
         if (!form.dataset.parcial) { return; }
         e.preventDefault();
-        if (form.dataset.confirmar && !window.confirm(form.dataset.confirmar)) { return; }
 
         var enviar = form.querySelector('[type=submit]');
         enviar.disabled = true;

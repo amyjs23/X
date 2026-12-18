@@ -43,6 +43,7 @@ if (!function_exists('depto_icono'))
             'Gerencia de Proyectos'    => 'bi-diagram-3',
             'Gestion de Calidad'       => 'bi-patch-check',
             'Hidrosanitaria'           => 'bi-droplet',
+            'Inteligencia Artificial'  => 'bi-robot',
             'Laboratorio'              => 'bi-eyedropper',
             'Pavimentos'               => 'bi-signpost-2',
             'Permisología'             => 'bi-file-earmark-check',

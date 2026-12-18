@@ -26,7 +26,11 @@ date_default_timezone_set('America/Santo_Domingo');
 | a PHP script and you can easily do that on your own.
 |
 */
-$config['base_url'] = 'http://localhost/X/';
+// Se arma con la dirección que usó el navegador, para que también funcione desde otra computadora de la red
+$_host = isset($_SERVER['HTTP_HOST']) ? $_SERVER['HTTP_HOST'] : '';
+$_host = preg_match('/^[a-z0-9.-]+(:\d{1,5})?\z/i', $_host) ? $_host : 'localhost';
+$_https = (!empty($_SERVER['HTTPS']) && strtolower($_SERVER['HTTPS']) !== 'off');
+$config['base_url'] = ($_https ? 'https' : 'http') . '://' . $_host . '/X/';
 
 /*
 |--------------------------------------------------------------------------

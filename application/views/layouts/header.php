@@ -14,6 +14,6 @@
 <div class="smart-shell">
     <aside class="smart-side">
         <a class="side-logo" href="<?php echo site_url('ajustes'); ?>">EPSA<br>LABCO</a>
-        <a class="activo" href="<?php echo site_url('ajustes'); ?>" title="Departamento de IA"><i class="bi-robot"></i></a>
+        <a class="activo" href="<?php echo site_url('ajustes'); ?>" title="Inteligencia Artificial"><i class="bi-robot"></i></a>
     </aside>
     <main class="smart-main">

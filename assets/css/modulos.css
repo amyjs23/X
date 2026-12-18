@@ -278,6 +278,31 @@ textarea.tx-texto { min-height: 300px; line-height: 1.6; }
 .tarea.asig .tarea-titulo { white-space: normal; overflow-wrap: anywhere; }
 .asig-nueva { display: grid; grid-template-columns: minmax(0, 1fr) 150px 150px auto; gap: 8px; margin-top: 14px; }
 
+/* =========================================================
+   Documentos privados y acceso
+   ========================================================= */
+.acceso { max-width: 420px; margin: 6vh auto 0; }
+.acceso .input-epsa, .acceso-cuenta .input-epsa { margin-bottom: 14px; }
+
+.doc-ajuste { margin-bottom: 14px; }
+.doc-zona { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 24px;
+            text-align: center; cursor: pointer; border: 2px dashed var(--border-color); border-radius: var(--radius-md);
+            background: var(--input-bg); color: var(--text-secondary); transition: var(--transition-normal); }
+.doc-zona > .bi { font-size: 1.6rem; color: var(--epsa-red); }
+.doc-zona:hover, .doc-zona.encima, .doc-zona:focus-within { border-color: var(--epsa-red); background: rgba(230, 57, 70, .04); }
+.doc-zona input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.doc-progreso { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center;
+                margin-top: 12px; font-size: .8rem; }
+.doc-progreso .barra-pista { grid-column: 1 / -1; }
+.doc-progreso .barra-pista i { width: 0; transition: width .2s; }
+.doc-nombre { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.doc-estado { color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.doc-progreso.error .doc-estado { color: #d92b2b; }
+.tareas + .doc-subir { margin-top: 14px; }
+.tarea.doc { grid-template-columns: 34px minmax(0, 1fr) auto auto; gap: 10px; }
+.doc-ico { font-size: 1.4rem; color: var(--epsa-red); justify-self: center; }
+a.btn-ico { text-decoration: none; }
+
 /* ---------- Pantallas pequeñas ---------- */
 @media (max-width: 1000px) {
     .det-layout { grid-template-columns: minmax(0, 1fr); }
@@ -309,6 +334,8 @@ textarea.tx-texto { min-height: 300px; line-height: 1.6; }
     .cab-accion { margin-left: 0; }
     .f-4, .f-6 { grid-column: span 1; }
     .tarea { grid-template-columns: 34px minmax(0, 1fr); }
+    .tarea.doc { grid-template-columns: 28px minmax(0, 1fr) auto auto; }
+    .tarea.doc form:last-child { grid-column: 4; }
     .tarea .prio, .tarea .tarea-fecha, .tarea form:last-child { grid-column: 2; }
     .reu-item { grid-template-columns: 44px minmax(0, 1fr); }
     .reu-tipo { grid-column: 2; justify-self: start; }

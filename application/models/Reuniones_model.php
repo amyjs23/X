@@ -119,6 +119,12 @@ class Reuniones_model extends CI_Model {
         return $this->db->trans_status();
     }
 
+    // Las personas y asignaciones se eliminan en cascada (llaves foráneas)
+    public function borrar($id)
+    {
+        return $this->db->where('id', (int) $id)->delete('reuniones');
+    }
+
     public function guardar_campo($id, $campo, $valor)
     {
         return $this->db->where('id', (int) $id)->update('reuniones', array($campo => ($valor === '') ? NULL : $valor));

@@ -13,7 +13,7 @@ $enlace = preg_match('#^https?://\S+$#i', (string) $r['lugar']);
 $js     = 'assets/js/reunion.js';
 ?>
 <nav class="migas">
-    <a href="<?php echo site_url('ajustes'); ?>">Departamento de IA</a>
+    <a href="<?php echo site_url('ajustes'); ?>">Inteligencia Artificial</a>
     <i class="bi bi-chevron-right"></i>
     <a href="<?php echo site_url('reuniones'); ?>">Reuniones</a>
     <i class="bi bi-chevron-right"></i>
@@ -29,6 +29,9 @@ $js     = 'assets/js/reunion.js';
     </div>
     <div class="page-header-right">
         <a class="btn-epsa btn-ghost" href="<?php echo site_url('reuniones/editar/' . $r['id']); ?>"><i class="bi bi-pencil"></i> Editar</a>
+        <?php echo form_open('reuniones/borrar/' . $r['id'], array('class' => 'tarea-form', 'data-confirmar' => '¿Eliminar esta reunión? También se borran su transcripción y sus asignaciones. No se puede deshacer.')); ?>
+            <button type="submit" class="btn-epsa btn-ghost"><i class="bi bi-trash3"></i> Eliminar</button>
+        </form>
         <a class="btn-epsa btn-ghost" href="<?php echo site_url('reuniones') . '?semana=' . $r['fecha']; ?>"><i class="bi bi-arrow-left"></i> Calendario</a>
     </div>
 </div>

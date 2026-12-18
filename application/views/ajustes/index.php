@@ -5,13 +5,14 @@ $max_prio   = max(1, max($por_prio));
 
 <div class="page-header">
     <div class="page-header-left">
-        <h1 class="page-title"><i class="bi bi-robot page-ico"></i>Departamento de IA</h1>
-        <p class="page-subtitle">Ajustes pendientes en los módulos y procesos de otros departamentos. Seguimiento compartido del Departamento de IA.</p>
+        <h1 class="page-title"><i class="bi bi-robot page-ico"></i>Inteligencia Artificial</h1>
+        <p class="page-subtitle">Ajustes pendientes en los módulos y procesos de otros departamentos. Seguimiento compartido del departamento.</p>
     </div>
     <div class="page-header-right">
         <a class="btn-epsa" href="<?php echo site_url('ajustes/nuevo'); ?>"><i class="bi bi-plus-lg"></i> Nuevo ajuste</a>
         <a class="btn-epsa btn-ghost" href="<?php echo site_url('ajustes/proximos'); ?>"><i class="bi bi-check2-square"></i> Ver pendientes</a>
         <a class="btn-epsa btn-ghost" href="<?php echo site_url('reuniones'); ?>"><i class="bi bi-calendar3"></i> Reuniones</a>
+        <a class="btn-epsa btn-ghost" href="<?php echo site_url('documentos'); ?>"><i class="bi bi-folder2-open"></i> Documentos</a>
     </div>
 </div>
 
