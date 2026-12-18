@@ -58,9 +58,28 @@ class Iniciativas_model extends CI_Model {
         return $this->db->insert_id();
     }
 
+    // Guarda los cambios y, si cambió la etapa, cuándo (lo usa el informe de meses anteriores)
     public function actualizar($id, $datos)
     {
-        return $this->db->where('id', (int) $id)->update('iniciativas', $datos);
+        $antes = $this->get($id);
+        if (!$antes)
+        {
+            return FALSE;
+        }
+
+        $this->db->trans_start();
+        $this->db->where('id', (int) $id)->update('iniciativas', $datos);
+        if (isset($datos['etapa']) && $datos['etapa'] !== $antes['etapa'])
+        {
+            $this->db->insert('iniciativas_etapas', array(
+                'iniciativa_id'  => (int) $id,
+                'valor_anterior' => $antes['etapa'],
+                'valor_nuevo'    => $datos['etapa'],
+            ));
+        }
+        $this->db->trans_complete();
+
+        return $this->db->trans_status();
     }
 
     // Sus ajustes, reuniones y archivos se conservan (la llave foránea solo los desvincula)

@@ -33,11 +33,13 @@ $hay_espera    = $en_curso && in_array('en_espera', array_column(array_merge(...
         <?php if ($completados): ?>
             En <?php echo mes_largo($mes . '-01'); ?> se <?php echo ($n_completados === 1) ? 'completó' : 'completaron'; ?>
             <?php echo $n($n_completados, 'ajuste', 'ajustes'); ?> para <?php echo $n(count($completados), 'departamento', 'departamentos'); ?>.
+        <?php elseif ($iniciativas || $en_curso): ?>
+            En <?php echo mes_largo($mes . '-01'); ?> no se completaron ajustes.
         <?php else: ?>
-            En <?php echo mes_largo($mes . '-01'); ?> no hay ajustes completados.
+            No hay actividad registrada en <?php echo mes_largo($mes . '-01'); ?>.
         <?php endif; ?>
         <?php if ($n_marcha): ?>
-            Hoy hay <?php echo $n($n_marcha, 'iniciativa en marcha', 'iniciativas en marcha'); ?>.
+            <?php echo $es_actual ? 'Hoy hay' : 'Al cierre del mes había'; ?> <?php echo $n($n_marcha, 'iniciativa en marcha', 'iniciativas en marcha'); ?>.
         <?php endif; ?>
     </p>
 
@@ -59,7 +61,7 @@ $hay_espera    = $en_curso && in_array('en_espera', array_column(array_merge(...
 
     <?php if ($iniciativas): ?>
         <section class="inf-seccion">
-            <h3>Iniciativas <span class="sub">al <?php echo date('d/m/Y'); ?></span></h3>
+            <h3>Iniciativas <span class="sub">al <?php echo date('d/m/Y', strtotime($al_dia)); ?></span></h3>
             <?php foreach ($iniciativas as $i): ?>
                 <div class="inf-ini">
                     <div class="inf-ini-cab">
@@ -79,7 +81,7 @@ $hay_espera    = $en_curso && in_array('en_espera', array_column(array_merge(...
 
     <?php if ($en_curso): ?>
         <section class="inf-seccion">
-            <h3>En curso <span class="sub">al <?php echo date('d/m/Y'); ?></span></h3>
+            <h3>En curso <span class="sub">al <?php echo date('d/m/Y', strtotime($al_dia)); ?></span></h3>
             <?php foreach ($en_curso as $depto => $lista): ?>
                 <div class="inf-depto">
                     <h4><?php echo html_escape($depto); ?></h4>

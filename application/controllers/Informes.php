@@ -3,6 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
  * Informe mensual para Dirección Ejecutiva: informes?mes=AAAA-MM
+ * Un mes anterior se muestra como estaba en su último día; el actual, como está hoy.
  * Solo muestra resultados; prioridades, fechas límite, notas y reuniones son internas.
  */
 class Informes extends CI_Controller {
@@ -10,7 +11,7 @@ class Informes extends CI_Controller {
     public function __construct()
     {
         parent::__construct();
-        $this->load->model(array('informes_model', 'iniciativas_model', 'ajustes_model'));
+        $this->load->model('informes_model');
         $this->load->helper(array('url', 'form', 'ajustes', 'reuniones'));
     }
 
@@ -20,15 +21,27 @@ class Informes extends CI_Controller {
         $desde = $mes . '-01';
         $fin   = date('Y-m-t', strtotime($desde));
 
-        $completados = $this->informes_model->get_completados($desde, $fin);
-        $iniciativas = $this->iniciativas_model->get_lista();
+        $corte = $fin . ' 23:59:59';
+
+        $ajustes     = $this->informes_model->get_ajustes($corte);
+        $iniciativas = $this->_con_avance($this->informes_model->get_iniciativas($corte), $ajustes);
+
+        $completados = array();
+        $en_curso    = array();
+        foreach ($ajustes as $a)
+        {
+            if ($a['estado'] !== 'completado')       { $en_curso[] = $a; }
+            elseif ($a['completado_en'] >= $desde && $a['completado_en'] <= $corte) { $completados[] = $a; }
+        }
 
         $data = array(
             'title'        => 'Informe de ' . mes_largo($desde),
             'mes'          => $mes,
+            'es_actual'    => ($mes === date('Y-m')),
+            'al_dia'       => min($fin, date('Y-m-d')),
             'meses'        => $this->_meses($mes),
             'completados'  => $this->_por_departamento($completados),
-            'en_curso'     => $this->_por_departamento($this->ajustes_model->get_abiertos()),
+            'en_curso'     => $this->_por_departamento($en_curso),
             'iniciativas'  => $iniciativas,
             'etapas'       => ajuste_etiquetas('etapas'),
             'significados' => ajuste_etiquetas('significados'),
@@ -60,6 +73,22 @@ class Informes extends CI_Controller {
         }
         if (!in_array($mes, $meses, TRUE)) { $meses[] = $mes; }
         return $meses;
+    }
+
+    // Agrega a cada iniciativa su avance: 'total' y 'completados' de sus ajustes
+    private function _con_avance($iniciativas, $ajustes)
+    {
+        foreach ($iniciativas as $n => $i)
+        {
+            $estados = array();
+            foreach ($ajustes as $a)
+            {
+                if ($a['iniciativa_id'] === $i['id']) { $estados[] = $a['estado']; }
+            }
+            $iniciativas[$n]['total']       = count($estados);
+            $iniciativas[$n]['completados'] = count(array_keys($estados, 'completado', TRUE));
+        }
+        return $iniciativas;
     }
 
     private function _por_departamento($ajustes)
