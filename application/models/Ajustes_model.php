@@ -77,7 +77,9 @@ class Ajustes_model extends CI_Model {
         return $this->db->trans_status();
     }
 
-    public function crear()
+    // $asignacion_id: asignación de una reunión que pasa a ser este ajuste.
+    // Devuelve el id, o FALSE si esa asignación ya se había pasado (doble envío)
+    public function crear($asignacion_id = NULL)
     {
         $data = array(
             'titulo'         => trim($this->input->post('titulo')),
@@ -87,14 +89,29 @@ class Ajustes_model extends CI_Model {
             'modulo'         => $this->_opcional('modulo'),
             'responsable'    => $this->_opcional('responsable'),
             'fecha_limite'   => $this->_opcional('fecha_limite'),
+            'descripcion'    => $this->_opcional('descripcion'),
+            'iniciativa_id'  => $this->_opcional('iniciativa_id'),
         );
 
-        $this->db->trans_start();
+        $this->db->trans_begin();
         $this->db->insert('ajustes', $data);
         $id = $this->db->insert_id();
         $this->_registrar($id, 'creado');
-        $this->db->trans_complete();
 
+        $ok = TRUE;
+        if ($asignacion_id)
+        {
+            $this->db->where('id', (int) $asignacion_id)->where('ajuste_id IS NULL', NULL, FALSE);
+            $this->db->update('reuniones_asignaciones', array('ajuste_id' => $id));
+            $ok = ($this->db->affected_rows() === 1);
+        }
+
+        if (!$ok || !$this->db->trans_status())
+        {
+            $this->db->trans_rollback();
+            return FALSE;
+        }
+        $this->db->trans_commit();
         return $id;
     }
 

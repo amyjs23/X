@@ -196,6 +196,28 @@ $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
                 <dt>Módulo</dt>
                 <dd><?php echo $a['modulo'] ? html_escape($a['modulo']) : '<span class="sub">—</span>'; ?></dd>
 
+                <dt>Iniciativa</dt>
+                <dd>
+                    <?php if ($iniciativas): ?>
+                        <?php echo form_open('ajustes/iniciativa/' . $a['id'], array('class' => 'tarea-form')); ?>
+                            <select class="input-epsa" name="iniciativa_id" aria-label="Iniciativa" data-buscar onchange="this.form.submit()">
+                                <option value="">Ninguna</option>
+                                <?php foreach ($iniciativas as $ini): ?>
+                                    <option value="<?php echo $ini['id']; ?>" <?php echo ($ini['id'] === $a['iniciativa_id']) ? 'selected' : ''; ?>><?php echo html_escape($ini['nombre']); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </form>
+                        <?php if ($a['iniciativa_id']): ?><a class="sub-link sub" href="<?php echo site_url('iniciativas/ver/' . $a['iniciativa_id']); ?>">Abrir iniciativa</a><?php endif; ?>
+                    <?php else: ?>
+                        <span class="sub">—</span>
+                    <?php endif; ?>
+                </dd>
+
+                <?php if ($origen): ?>
+                    <dt>Viene de</dt>
+                    <dd><a class="sub-link" href="<?php echo site_url('reuniones/ver/' . $origen['id']); ?>">Reunión del <?php echo date('d/m/Y', strtotime($origen['fecha'])); ?>: <?php echo html_escape($origen['titulo']); ?></a></dd>
+                <?php endif; ?>
+
                 <dt>Solicitado por</dt>
                 <dd><?php echo $a['solicitado_por'] ? html_escape($a['solicitado_por']) : '<span class="sub">—</span>'; ?></dd>
 

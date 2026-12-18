@@ -72,7 +72,16 @@ $filas = $r['participantes'] ?: array(array('nombre' => '', 'departamento' => NU
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="f-4">
+            <div class="f-2">
+                <label class="lbl-epsa" for="iniciativa_id">Iniciativa</label>
+                <select class="input-epsa" id="iniciativa_id" name="iniciativa_id" data-buscar>
+                    <option value="">Ninguna</option>
+                    <?php foreach ($iniciativas as $ini): ?>
+                        <option value="<?php echo $ini['id']; ?>" <?php echo set_select('iniciativa_id', $ini['id'], $ini['id'] === $r['iniciativa_id']); ?>><?php echo html_escape($ini['nombre']); ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="f-2">
                 <label class="lbl-epsa" for="lugar">Lugar o enlace</label>
                 <input class="input-epsa" type="text" id="lugar" name="lugar" maxlength="500" placeholder="Ej: Sala de reuniones, o el enlace de Teams" value="<?php echo set_value('lugar', $r['lugar']); ?>">
             </div>

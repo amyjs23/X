@@ -6,8 +6,8 @@ class Reuniones extends CI_Controller {
     public function __construct()
     {
         parent::__construct();
-        $this->load->model(array('reuniones_model', 'ajustes_model'));
-        $this->load->helper(array('url', 'form', 'reuniones'));
+        $this->load->model(array('reuniones_model', 'ajustes_model', 'iniciativas_model'));
+        $this->load->helper(array('url', 'form', 'reuniones', 'ajustes'));
         $this->load->library('form_validation');
     }
 
@@ -37,18 +37,24 @@ class Reuniones extends CI_Controller {
         $data['tipos']        = $this->reuniones_model->tipos();
         $data['asignaciones'] = $this->reuniones_model->get_asignaciones($reunion['id']);
         $data['personas']     = $this->_personas_conocidas($reunion);
+        $data['estados']      = ajuste_etiquetas('estados');
+        $data['iniciativa']   = $reunion['iniciativa_id'] ? $this->iniciativas_model->get($reunion['iniciativa_id']) : NULL;
         $data['deptos_id']    = array_column($this->ajustes_model->get_departamentos(), 'id', 'nombre');
 
         $this->_mostrar('reuniones/ver', $data);
     }
 
-    // Formulario para programar una reunión (fecha preseleccionada con ?fecha=AAAA-MM-DD)
+    // Formulario para programar una reunión (se puede preseleccionar ?fecha=AAAA-MM-DD y ?iniciativa=id)
     public function nueva()
     {
         $fecha = $this->_fecha_valida($this->input->get('fecha')) ?: date('Y-m-d');
+        $iniciativa = $this->iniciativas_model->get($this->input->get('iniciativa'));
 
         $this->_formulario('reuniones/crear', array(
-            'tipo' => '', 'titulo' => '', 'departamento' => '', 'fecha' => $fecha, 'hora' => '',
+            'tipo' => '', 'titulo' => '', 'fecha' => $fecha,
+            'departamento'  => $iniciativa ? $iniciativa['departamento'] : '',
+            'iniciativa_id' => $iniciativa ? $iniciativa['id'] : NULL,
+            'hora' => '',
             'modalidad' => '', 'lugar' => '', 'notas' => '', 'temas' => '', 'participantes' => array(),
         ));
     }
@@ -217,6 +223,7 @@ class Reuniones extends CI_Controller {
         $this->form_validation->set_rules('titulo', 'Título', 'required|max_length[160]');
         $this->form_validation->set_rules('tipo', 'Tipo', 'required|in_list[' . $tipos . ']');
         $this->form_validation->set_rules('departamento', 'Departamento', 'in_list[' . implode(',', $nombres) . ']');
+        $this->form_validation->set_rules('iniciativa_id', 'Iniciativa', $this->iniciativas_model->regla());
         $this->form_validation->set_rules('fecha', 'Fecha', 'required|regex_match[/^\d{4}-\d{2}-\d{2}$/]');
         $this->form_validation->set_rules('hora', 'Hora', 'regex_match[/^\d{2}:\d{2}$/]');
         $this->form_validation->set_rules('modalidad', 'Método', 'required|in_list[presencial,online]');
@@ -263,6 +270,7 @@ class Reuniones extends CI_Controller {
         $data['r']             = $reunion;
         $data['tipos']         = $this->reuniones_model->tipos();
         $data['departamentos'] = $this->ajustes_model->get_departamentos();
+        $data['iniciativas']   = $this->iniciativas_model->get_opciones();
         $data['personas']      = $this->reuniones_model->get_personas();
 
         $this->_mostrar('reuniones/nueva', $data);

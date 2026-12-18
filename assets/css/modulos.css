@@ -331,6 +331,64 @@ textarea.tx-texto { min-height: 300px; line-height: 1.6; }
 .doc-ico { font-size: 1.4rem; color: var(--epsa-red); justify-self: center; }
 a.btn-ico { text-decoration: none; }
 
+.asig-pasar { margin-top: 8px; text-decoration: none; }
+.asig-ajuste { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; text-decoration: none; }
+a.chip { text-decoration: none; }
+
+/* =========================================================
+   Iniciativas
+   ========================================================= */
+.ini-grid { grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); }
+.ini-nombre { min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+.ini-nombre b { display: block; font-weight: 600; }
+.card-epsa .ini-grid { margin-bottom: 0; }
+.mod-card > .pill { margin-top: 12px; }
+.ini-grid .depto-ico { flex-shrink: 0; }
+.tabla-link strong { overflow-wrap: anywhere; }
+.ini-avance { margin-top: 14px; font-size: .78rem; color: var(--text-secondary); }
+.ini-avance .barra-pista { margin-bottom: 6px; }
+.ini-avance + .det-datos { margin-top: 18px; }
+.ini-texto + .lbl-epsa { margin-top: 16px; }
+.etapa.idea       { background: #ececf2; color: var(--text-secondary); }
+.etapa.analisis   { background: rgba(59, 130, 246, .12); color: #2563eb; }
+.etapa.desarrollo { background: rgba(139, 92, 246, .12); color: #7c3aed; }
+.etapa.piloto     { background: rgba(245, 158, 11, .14); color: #b45309; }
+.etapa.en_uso     { background: rgba(16, 185, 129, .12); color: #047857; }
+
+/* =========================================================
+   Informe mensual
+   ========================================================= */
+.informe { max-width: 860px; margin-inline: auto; padding: 36px 44px; font-size: .92rem; line-height: 1.55;
+           overflow-wrap: anywhere; }
+.inf-cab { border-bottom: 2px solid var(--epsa-red); padding-bottom: 14px; margin-bottom: 18px; }
+.inf-cab span { font-size: .78rem; color: var(--text-secondary); }
+.inf-cab h2 { margin: 2px 0 0; font-size: 1.6rem; font-weight: 600; }
+.inf-resumen { margin: 0; font-size: 1.05rem; }
+.inf-seccion { margin-top: 28px; }
+.inf-seccion h3 { margin: 0 0 10px; font-size: 1.1rem; font-weight: 600; color: var(--epsa-red-dark); }
+.inf-seccion h3 .sub { font-weight: 500; }
+.inf-seccion h4 { margin: 0; font-size: .92rem; font-weight: 600; }
+.inf-seccion p { margin: 6px 0; }
+.inf-seccion ul { margin: 4px 0 0; padding-left: 20px; }
+.inf-seccion .sub { color: var(--text-secondary); }
+.inf-depto + .inf-depto { margin-top: 12px; }
+.inf-ini { padding: 12px 0; border-top: 1px solid var(--border-color); }
+.inf-ini:first-of-type { border-top: 0; padding-top: 0; }
+.inf-ini-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.inf-ini .ini-avance { margin-top: 8px; }
+
+@media print {
+    @page { size: letter; margin: 16mm 15mm; }
+    body { background: #fff; }
+    .smart-side, .modulo, .no-imprimir { display: none !important; }
+    .smart-shell { display: block; }
+    .smart-main { padding: 0; }
+    .informe { max-width: none; margin: 0; padding: 0; border: 0; box-shadow: none; font-size: 10.5pt; }
+    .inf-depto, .inf-ini, .inf-seccion li { break-inside: avoid; }
+    .inf-seccion h3, .inf-seccion h4 { break-after: avoid; }
+    .barra-pista, .barra-pista i, .pill { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
 /* ---------- Pantallas pequeñas ---------- */
 @media (max-width: 1000px) {
     .det-layout { grid-template-columns: minmax(0, 1fr); }
@@ -357,6 +415,7 @@ a.btn-ico { text-decoration: none; }
     #asignaciones .card-head { flex-wrap: wrap; }
     .cab-accion { margin-left: 0; }
     .f-4, .f-6 { grid-column: span 1; }
+    .informe { padding: 22px 18px; }
     .tarea { grid-template-columns: 34px minmax(0, 1fr); }
     .tarea.doc { grid-template-columns: 28px minmax(0, 1fr) auto; }
     .doc-destino { grid-template-columns: minmax(0, 1fr); }

@@ -1,5 +1,5 @@
 <?php
-// Página de una reunión. Espera: $r, $tipos, $asignaciones, $personas, $deptos_id
+// Página de una reunión. Espera: $r, $tipos, $asignaciones, $estados, $iniciativa, $personas, $deptos_id
 $metodo = reunion_modalidad($r['modalidad']);
 $deptos = reunion_deptos($r);
 $temas  = array_values(array_filter(array_map('trim', preg_split('/\R/', (string) $r['temas'])), 'strlen'));
@@ -96,6 +96,9 @@ $js     = 'assets/js/reunion.js';
                             $es_hoy  = (!$a['completada'] && $a['fecha_limite'] === $hoy);
                             ?>
                             <li class="tarea asig <?php echo $a['completada'] ? 'hecha' : ''; ?>">
+                                <?php if ($a['ajuste_id']): ?>
+                                    <i class="bi bi-check2-square doc-ico" title="Está en Ajustes"></i>
+                                <?php else: ?>
                                 <?php echo form_open('reuniones/asignacion_estado/' . $a['id'], array('class' => 'tarea-form', 'data-parcial' => 'asig-lista asig-n')); ?>
                                     <?php if ($a['completada']): ?>
                                         <button type="submit" class="chk reabrir" title="Reabrir" aria-label="Reabrir asignación"><i class="bi bi-arrow-counterclockwise"></i></button>
@@ -103,12 +106,18 @@ $js     = 'assets/js/reunion.js';
                                         <button type="submit" class="chk" title="Marcar como hecha" aria-label="Marcar como hecha"><i class="bi bi-check-lg"></i></button>
                                     <?php endif; ?>
                                 </form>
+                                <?php endif; ?>
                                 <div class="tarea-cuerpo">
                                     <div class="tarea-titulo"><?php echo html_escape($a['descripcion']); ?></div>
                                     <div class="tarea-meta"><?php echo $a['responsable'] ? 'Resp.: ' . html_escape($a['responsable']) : 'Sin responsable'; ?></div>
+                                    <?php if ($a['ajuste_id']): ?>
+                                        <a class="asig-ajuste" href="<?php echo site_url('ajustes/ver/' . $a['ajuste_id']); ?>"><span class="cod"><?php echo ajuste_codigo($a['ajuste_id']); ?></span> <span class="pill <?php echo $a['ajuste_estado']; ?>"><?php echo $estados[$a['ajuste_estado']]; ?></span></a>
+                                    <?php elseif (!$a['completada']): ?>
+                                        <a class="chip asig-pasar" href="<?php echo site_url('ajustes/nuevo') . '?asignacion=' . $a['id']; ?>"><i class="bi bi-arrow-up-right-square"></i> Pasar a ajustes</a>
+                                    <?php endif; ?>
                                 </div>
                                 <span class="tarea-fecha <?php echo $vencida ? 'vencida' : ($es_hoy ? 'hoy' : ''); ?>"><?php echo $a['fecha_limite'] ? date('d/m/Y', strtotime($a['fecha_limite'])) : 'Sin fecha'; ?></span>
-                                <?php echo form_open('reuniones/asignacion_borrar/' . $a['id'], array('class' => 'tarea-form', 'data-parcial' => 'asig-lista asig-n', 'data-confirmar' => '¿Eliminar esta asignación?')); ?>
+                                <?php echo form_open('reuniones/asignacion_borrar/' . $a['id'], array('class' => 'tarea-form', 'data-parcial' => 'asig-lista asig-n', 'data-confirmar' => $a['ajuste_id'] ? '¿Quitar esta asignación de la reunión? El ajuste se conserva.' : '¿Eliminar esta asignación?')); ?>
                                     <button type="submit" class="btn-ico" title="Eliminar" aria-label="Eliminar asignación"><i class="bi bi-trash3"></i></button>
                                 </form>
                             </li>
@@ -154,6 +163,11 @@ $js     = 'assets/js/reunion.js';
 
                 <dt>Tipo</dt>
                 <dd><span class="reu-tipo t-<?php echo $r['tipo']; ?>"><?php echo $tipos[$r['tipo']]; ?></span></dd>
+
+                <?php if ($iniciativa): ?>
+                    <dt>Iniciativa</dt>
+                    <dd><a class="sub-link" href="<?php echo site_url('iniciativas/ver/' . $iniciativa['id']); ?>"><?php echo html_escape($iniciativa['nombre']); ?></a></dd>
+                <?php endif; ?>
 
                 <dt><?php echo count($deptos) > 1 ? 'Departamentos' : 'Departamento'; ?></dt>
                 <dd>

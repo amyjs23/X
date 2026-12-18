@@ -21,10 +21,10 @@ class Documentos_model extends CI_Model {
     // ---------- Consultas ----------
 
     // Todos los documentos, o solo los de un ajuste; primero los más recientes.
-    // 'departamento' es el del ajuste o, si no tiene ajuste, el que se eligió (NULL = general)
+    // 'iniciativa' es la del ajuste o la propia. 'departamento' es el del ajuste o, si no tiene ajuste, el que se eligió (NULL = general)
     public function get_lista($ajuste_id = NULL)
     {
-        $this->db->select('d.*, a.titulo AS ajuste,
+        $this->db->select('d.*, a.titulo AS ajuste, COALESCE(a.iniciativa_id, d.iniciativa_id) AS iniciativa,
                            IF(d.ajuste_id IS NULL, p.nombre, a.departamento) AS departamento', FALSE);
         $this->db->from('documentos d');
         $this->db->join('ajustes a', 'a.id = d.ajuste_id', 'left');
@@ -42,6 +42,14 @@ class Documentos_model extends CI_Model {
     {
         return array_values(array_filter($this->get_lista(), function ($d) use ($nombre) {
             return $d['departamento'] === $nombre;
+        }));
+    }
+
+    // Los de una iniciativa, incluidos los de sus ajustes
+    public function get_de_iniciativa($id)
+    {
+        return array_values(array_filter($this->get_lista(), function ($d) use ($id) {
+            return (int) $d['iniciativa'] === (int) $id;
         }));
     }
 

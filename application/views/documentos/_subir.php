@@ -1,9 +1,9 @@
 <?php
-// Zona para subir archivos. Espera: $ajuste_fijo o $depto_fijo (id), o $ajustes y $departamentos (listas para elegir)
+// Zona para subir archivos. Espera: $ajuste_fijo, $depto_fijo o $iniciativa_fija (id), o $ajustes y $departamentos (listas para elegir)
 $js = 'assets/js/documentos.js';
 ?>
-<div class="doc-subir" id="doc-subir" data-url="<?php echo site_url('documentos/subir'); ?>" data-maximo="<?php echo Documentos_model::TAMANO_MAXIMO; ?>">
-    <?php if (empty($ajuste_fijo) && empty($depto_fijo)): ?>
+<div class="doc-subir" id="doc-subir" data-url="<?php echo site_url('documentos/subir'); ?>" data-maximo="<?php echo Documentos_model::TAMANO_MAXIMO; ?>" data-iniciativa="<?php echo empty($iniciativa_fija) ? '' : (int) $iniciativa_fija; ?>">
+    <?php if (empty($ajuste_fijo) && empty($depto_fijo) && empty($iniciativa_fija)): ?>
         <div class="doc-destino">
         <div>
         <label class="lbl-epsa" for="doc-departamento">Departamento</label>

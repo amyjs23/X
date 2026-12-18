@@ -6,7 +6,7 @@ class Ajustes extends CI_Controller {
     public function __construct()
     {
         parent::__construct();
-        $this->load->model(array('ajustes_model', 'reuniones_model', 'departamentos_model'));
+        $this->load->model(array('ajustes_model', 'reuniones_model', 'departamentos_model', 'iniciativas_model'));
         $this->load->helper(array('url', 'form', 'ajustes', 'reuniones'));
         $this->load->library('form_validation');
     }
@@ -23,17 +23,57 @@ class Ajustes extends CI_Controller {
         $data['semanas']     = $this->reuniones_model->get_semanas(date('Y-m-d'));
         $data['mas_adelante'] = $this->reuniones_model->contar_despues($data['semanas']);
 
+        $iniciativas = $this->iniciativas_model->get_lista();
+        $data['n_iniciativas'] = count($iniciativas);
+        $data['iniciativas']   = array_slice($this->_en_marcha($iniciativas), 0, 4);
+        $data['etapas']        = ajuste_etiquetas('etapas');
+
         $this->_mostrar('ajustes/index', $data);
     }
 
-    // Página solo con el formulario
+    // Página solo con el formulario. Puede llegar con datos ya puestos:
+    // ?departamento=Nombre, ?iniciativa=id o ?asignacion=id (de una reunión)
     public function nuevo()
     {
         $data = $this->_datos_comunes();
         $data['title']  = 'Nuevo ajuste';
-        $data['origen'] = 'nuevo';
-        // Departamento preseleccionado cuando se llega desde la página de un departamento
-        $data['preseleccion'] = (string) $this->input->get('departamento');
+        $data['iniciativas'] = $this->iniciativas_model->get_opciones();
+        $data['previo']      = array('titulo' => '', 'descripcion' => '', 'responsable' => '', 'fecha_limite' => '', 'iniciativa_id' => NULL,
+                                     'departamento' => (string) $this->input->get('departamento'));
+        $data['ocultos']     = array();
+        $data['volver']      = 'ajustes/proximos';
+        $data['reunion']     = NULL;
+
+        $asignacion = $this->_asignacion();
+        $iniciativa = $this->iniciativas_model->get($this->input->post_get('iniciativa'));
+        if ($asignacion)
+        {
+            if ($asignacion['ajuste_id'])
+            {
+                redirect('ajustes/ver/' . $asignacion['ajuste_id']);
+            }
+            $reunion = $this->reuniones_model->get($asignacion['reunion_id']);
+            $texto   = $asignacion['descripcion'];
+            $largo   = mb_strlen($texto) > 160;
+            $data['previo'] = array(
+                'titulo'        => $largo ? mb_substr($texto, 0, 159) . '…' : $texto,
+                'descripcion'   => $largo ? $texto : '',
+                'responsable'   => mb_substr((string) $asignacion['responsable'], 0, 80),
+                'fecha_limite'  => $asignacion['fecha_limite'],
+                'departamento'  => (string) $reunion['departamento'],
+                'iniciativa_id' => $reunion['iniciativa_id'],
+            );
+            $data['ocultos'] = array('asignacion' => $asignacion['id']);
+            $data['volver']  = 'reuniones/ver/' . $reunion['id'];
+            $data['reunion'] = $reunion;
+        }
+        elseif ($iniciativa)
+        {
+            $data['previo']['iniciativa_id'] = $iniciativa['id'];
+            $data['previo']['departamento']  = (string) $iniciativa['departamento'];
+            $data['ocultos'] = array('iniciativa' => $iniciativa['id']);
+            $data['volver']  = 'iniciativas/ver/' . $iniciativa['id'];
+        }
 
         $this->_mostrar('ajustes/nuevo', $data);
     }
@@ -66,6 +106,8 @@ class Ajustes extends CI_Controller {
         $data['notas']      = $this->ajustes_model->get_notas($ajuste['id']);
         $data['historial']  = $this->ajustes_model->get_historial($ajuste['id']);
         $data['prioridades'] = ajuste_etiquetas('prioridades');
+        $data['iniciativas'] = $this->iniciativas_model->get_opciones();
+        $data['origen']      = $this->reuniones_model->get_origen_ajuste($ajuste['id']);
 
         $this->load->model('documentos_model');
         $this->load->helper('documentos');
@@ -148,14 +190,38 @@ class Ajustes extends CI_Controller {
         $this->form_validation->set_rules('prioridad', 'Prioridad', 'required|in_list[urgente,alta,media,baja]');
         $this->form_validation->set_rules('fecha_limite', 'Fecha límite', 'regex_match[/^\d{4}-\d{2}-\d{2}$/]');
 
+        $this->form_validation->set_rules('iniciativa_id', 'Iniciativa', $this->iniciativas_model->regla());
+
         if ($this->form_validation->run() === FALSE)
         {
             $this->nuevo();
             return;
         }
 
-        $this->ajustes_model->crear();
-        redirect('ajustes/proximos');
+        $asignacion = $this->_asignacion();
+        $this->ajustes_model->crear($asignacion ? $asignacion['id'] : NULL);
+
+        // Se vuelve a donde se empezó
+        if ($asignacion)
+        {
+            redirect('reuniones/ver/' . $asignacion['reunion_id'] . '#asignaciones');
+        }
+        $iniciativa = $this->iniciativas_model->get($this->input->post('iniciativa'));
+        redirect($iniciativa ? 'iniciativas/ver/' . $iniciativa['id'] . '#ajustes' : 'ajustes/proximos');
+    }
+
+    // Pone el ajuste en una iniciativa, o lo saca (vacío)
+    public function iniciativa($id = 0)
+    {
+        $ajuste = $this->ajustes_model->get($id);
+        if (!$ajuste || $this->input->method() !== 'post')
+        {
+            show_404();
+        }
+
+        $iniciativa = $this->iniciativas_model->get($this->input->post('iniciativa_id'));
+        $this->iniciativas_model->vincular_ajuste($ajuste['id'], $iniciativa ? $iniciativa['id'] : NULL);
+        redirect('ajustes/ver/' . $ajuste['id']);
     }
 
     // Cambia el estado de un ajuste (círculo de completar y desplegable de estado)
@@ -179,6 +245,22 @@ class Ajustes extends CI_Controller {
     }
 
     // ---------- Ayudantes internos ----------
+
+    // Asignación de reunión indicada en la dirección o en el formulario (NULL si no hay)
+    private function _asignacion()
+    {
+        $id = $this->input->post_get('asignacion');
+        if (!$id)
+        {
+            return NULL;
+        }
+        $asignacion = $this->reuniones_model->get_asignacion($id);
+        if (!$asignacion)
+        {
+            show_404();
+        }
+        return $asignacion;
+    }
 
     private function _datos_comunes()
     {
@@ -224,6 +306,17 @@ class Ajustes extends CI_Controller {
             $grupos[$t['prioridad']]['tareas'][] = $t;
         }
         return $grupos;
+    }
+
+    // Iniciativas que aún no están en uso, de la etapa más avanzada a la menos
+    private function _en_marcha($iniciativas)
+    {
+        $por_etapa = array_fill_keys(array('piloto', 'desarrollo', 'analisis', 'idea'), array());
+        foreach ($iniciativas as $i)
+        {
+            if (isset($por_etapa[$i['etapa']])) { $por_etapa[$i['etapa']][] = $i; }
+        }
+        return array_merge(...array_values($por_etapa));
     }
 
     // Para Inicio: todos los urgentes y, hasta llegar a $limite, los que siguen en el orden de los grupos

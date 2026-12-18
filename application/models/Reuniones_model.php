@@ -83,6 +83,28 @@ class Reuniones_model extends CI_Model {
         return $this->_con_participantes($this->db->get('reuniones')->result_array());
     }
 
+    // Reuniones entre dos fechas (ambas incluidas), en orden
+    public function get_entre($desde, $hasta)
+    {
+        $this->_select_lista();
+        $this->db->where('fecha >=', $desde)->where('fecha <=', $hasta)->order_by('fecha', 'ASC')->order_by('hora', 'ASC');
+        return $this->_con_participantes($this->db->get('reuniones')->result_array());
+    }
+
+    public function get_de_iniciativa($iniciativa_id)
+    {
+        $this->_select_lista();
+        $this->db->where('iniciativa_id', (int) $iniciativa_id)->order_by('fecha', 'DESC')->order_by('hora', 'DESC');
+        return $this->_con_participantes($this->db->get('reuniones')->result_array());
+    }
+
+    // Reunión de la que salió un ajuste (NULL si se anotó directamente)
+    public function get_origen_ajuste($ajuste_id)
+    {
+        $this->db->select('r.id, r.titulo, r.fecha')->from('reuniones_asignaciones s')->join('reuniones r', 'r.id = s.reunion_id');
+        return $this->db->where('s.ajuste_id', (int) $ajuste_id)->get()->row_array();
+    }
+
     // Nombres ya usados, para autocompletar a las personas y a los responsables
     public function get_personas()
     {
@@ -132,13 +154,17 @@ class Reuniones_model extends CI_Model {
 
     // ---------- Asignaciones ----------
 
-    // Pendientes primero y, dentro de cada grupo, por fecha límite
+    // Pendientes primero y, dentro de cada grupo, por fecha límite.
+    // Si la asignación pasó a ajustes, está completada cuando lo esté su ajuste ('ajuste_estado').
     public function get_asignaciones($reunion_id)
     {
-        $this->db->where('reunion_id', (int) $reunion_id);
-        $this->db->order_by('completada', 'ASC')->order_by('fecha_limite IS NULL', '', FALSE);
-        $this->db->order_by('fecha_limite', 'ASC')->order_by('id', 'ASC');
-        return $this->db->get('reuniones_asignaciones')->result_array();
+        $this->db->select("s.id, s.reunion_id, s.ajuste_id, s.descripcion, s.responsable, s.fecha_limite, s.frase,
+                           a.estado AS ajuste_estado, IF(a.id IS NULL, s.completada, a.estado = 'completado') AS completada", FALSE);
+        $this->db->from('reuniones_asignaciones s')->join('ajustes a', 'a.id = s.ajuste_id', 'left');
+        $this->db->where('s.reunion_id', (int) $reunion_id);
+        $this->db->order_by('completada', 'ASC')->order_by('s.fecha_limite IS NULL', '', FALSE);
+        $this->db->order_by('s.fecha_limite', 'ASC')->order_by('s.id', 'ASC');
+        return $this->db->get()->result_array();
     }
 
     public function get_asignacion($id)
@@ -154,7 +180,7 @@ class Reuniones_model extends CI_Model {
     public function alternar_asignacion($id)
     {
         $this->db->set('completada', '1 - completada', FALSE);
-        return $this->db->where('id', (int) $id)->update('reuniones_asignaciones');
+        return $this->db->where('id', (int) $id)->where('ajuste_id IS NULL', NULL, FALSE)->update('reuniones_asignaciones');
     }
 
     public function borrar_asignacion($id)
@@ -212,6 +238,7 @@ class Reuniones_model extends CI_Model {
             'tipo'         => $this->input->post('tipo'),
             'titulo'       => trim($this->input->post('titulo')),
             'departamento' => $this->_opcional('departamento'),
+            'iniciativa_id' => $this->_opcional('iniciativa_id'),
             'fecha'        => $this->input->post('fecha'),
             'hora'         => $this->_opcional('hora'),
             'modalidad'    => $this->input->post('modalidad'),

@@ -57,7 +57,7 @@ if (!function_exists('depto_icono'))
     }
 }
 
-// Nombres legibles de estados, prioridades y campos
+// Nombres legibles de estados, prioridades, etapas de una iniciativa y campos
 if (!function_exists('ajuste_etiquetas'))
 {
     function ajuste_etiquetas($grupo)
@@ -74,6 +74,13 @@ if (!function_exists('ajuste_etiquetas'))
                 'alta'    => 'Alta',
                 'media'   => 'Media',
                 'baja'    => 'Baja',
+            ),
+            'etapas' => array(
+                'idea'       => 'Idea',
+                'analisis'   => 'Análisis',
+                'desarrollo' => 'Desarrollo',
+                'piloto'     => 'Piloto',
+                'en_uso'     => 'En uso',
             ),
             'campos' => array(
                 'titulo'         => 'Título',

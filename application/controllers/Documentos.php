@@ -10,7 +10,7 @@ class Documentos extends CI_Controller {
     {
         parent::__construct();
         $this->load->helper(array('url', 'form', 'ajustes', 'documentos'));
-        $this->load->model(array('documentos_model', 'ajustes_model', 'departamentos_model'));
+        $this->load->model(array('documentos_model', 'ajustes_model', 'departamentos_model', 'iniciativas_model'));
     }
 
     public function index()
@@ -40,6 +40,8 @@ class Documentos extends CI_Controller {
         $desde  = (int) $this->input->post('desde');
         $ajuste = (int) $this->input->post('ajuste_id');
         $depto  = (int) $this->input->post('departamento_id');
+        $id_iniciativa = (int) $this->input->post('iniciativa_id');
+        $iniciativa    = $id_iniciativa ? $this->iniciativas_model->get($id_iniciativa) : NULL;
         $parte  = isset($_FILES['parte']) ? $_FILES['parte'] : NULL;
 
         if (!preg_match('/^[a-f0-9]{32}\z/', $subida) || $nombre === '')
@@ -53,6 +55,14 @@ class Documentos extends CI_Controller {
         if ($ajuste && !$this->ajustes_model->get($ajuste))
         {
             return $this->_json(array('error' => 'Ese ajuste ya no existe.'), 400);
+        }
+        if ($id_iniciativa && !$iniciativa)
+        {
+            return $this->_json(array('error' => 'Esa iniciativa ya no existe.'), 400);
+        }
+        if ($iniciativa && !$depto)
+        {
+            $depto = (int) $iniciativa['departamento_id'];
         }
         if ($depto && !$this->departamentos_model->get($depto))
         {
@@ -84,7 +94,8 @@ class Documentos extends CI_Controller {
         $completo = ($recibido === $tamano);
         if ($completo && !$this->documentos_model->terminar($subida, array(
             'ajuste_id'  => $ajuste ?: NULL,
-            // Con ajuste, el departamento es el del ajuste y no se guarda aparte
+            'iniciativa_id' => (!$ajuste && $iniciativa) ? $iniciativa['id'] : NULL,
+            // Con ajuste, el departamento y la iniciativa son los del ajuste y no se guardan aparte
             'departamento_id' => (!$ajuste && $depto) ? $depto : NULL,
             'nombre'     => $nombre,
             'tamano'     => $tamano,
@@ -139,9 +150,9 @@ class Documentos extends CI_Controller {
         }
         $this->documentos_model->borrar($this->_documento_o_404($id));
 
-        // Se vuelve al ajuste o al departamento si se borró desde allí
+        // Se vuelve al ajuste, al departamento o a la iniciativa si se borró desde allí
         $volver = (string) $this->input->post('volver');
-        redirect(preg_match('#^(ajustes|departamentos)/ver/\d+\z#', $volver) ? $volver . '#documentos' : 'documentos');
+        redirect(preg_match('#^(ajustes|departamentos|iniciativas)/ver/\d+\z#', $volver) ? $volver . '#documentos' : 'documentos');
     }
 
     // [ nombre del departamento => documentos ]; '' son los generales y van primero

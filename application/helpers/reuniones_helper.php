@@ -37,16 +37,26 @@ if (!function_exists('dia_corto'))
     }
 }
 
+// diciembre de 2026
+if (!function_exists('mes_largo'))
+{
+    function mes_largo($fecha)
+    {
+        $meses = array('enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto',
+                       'septiembre', 'octubre', 'noviembre', 'diciembre');
+        $t = strtotime($fecha);
+        return $meses[date('n', $t) - 1] . ' de ' . date('Y', $t);
+    }
+}
+
 // Viernes 18 de diciembre de 2026
 if (!function_exists('fecha_larga'))
 {
     function fecha_larga($fecha)
     {
         $dias  = array('Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo');
-        $meses = array('enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto',
-                       'septiembre', 'octubre', 'noviembre', 'diciembre');
         $t = strtotime($fecha);
-        return $dias[date('N', $t) - 1] . ' ' . date('j', $t) . ' de ' . $meses[date('n', $t) - 1] . ' de ' . date('Y', $t);
+        return $dias[date('N', $t) - 1] . ' ' . date('j', $t) . ' de ' . mes_largo($fecha);
     }
 }
 

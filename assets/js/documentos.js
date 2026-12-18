@@ -47,6 +47,7 @@
         datos.append('desde', item.desde);
         datos.append('ajuste_id', item.ajuste);
         datos.append('departamento_id', item.departamento);
+        datos.append('iniciativa_id', caja.dataset.iniciativa);
         datos.append('parte', item.archivo.slice(item.desde, item.desde + PARTE), 'parte');
         return fetch(caja.dataset.url, { method: 'POST', body: datos, headers: { 'X-Requested-With': 'XMLHttpRequest' } });
     }
