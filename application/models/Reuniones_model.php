@@ -16,6 +16,7 @@ class Reuniones_model extends CI_Model {
             'levantamiento' => 'Levantamiento',
             'seguimiento'   => 'Seguimiento',
             'capacitacion'  => 'Capacitación',
+            'otro'          => 'Otro',
         );
     }
 

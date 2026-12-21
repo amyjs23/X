@@ -26,6 +26,7 @@
 .t-levantamiento { --tc: #3b82f6; }
 .t-seguimiento   { --tc: #8b5cf6; }
 .t-capacitacion  { --tc: #10b981; }
+.t-otro          { --tc: #64748b; }
 
 .cal-leyenda { display: flex; gap: 16px; flex-wrap: wrap; align-items: center;
                font-size: .78rem; color: var(--text-secondary); margin-bottom: 14px; }
