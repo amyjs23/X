@@ -1,6 +1,5 @@
 <?php
 // Página de una iniciativa. Espera: $i, $etapas, $estados, $prioridades, $ajustes, $reuniones, $tipos, $documentos
-$vacio = '<span class="sub">—</span>';
 ?>
 <nav class="migas">
     <a href="<?php echo site_url('iniciativas'); ?>">Iniciativas</a>
@@ -89,9 +88,6 @@ $vacio = '<span class="sub">—</span>';
                         Varios departamentos
                     <?php endif; ?>
                 </dd>
-
-                <dt>Responsable</dt>
-                <dd><?php echo $i['responsable'] ? html_escape($i['responsable']) : $vacio; ?></dd>
 
                 <dt>Creada</dt>
                 <dd><?php echo date('d/m/Y', strtotime($i['creado_en'])); ?></dd>

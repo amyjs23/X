@@ -54,7 +54,7 @@ class Iniciativas extends CI_Controller {
     {
         $this->_formulario('iniciativas/crear', array(
             'nombre' => '', 'departamento_id' => NULL, 'etapa' => 'idea',
-            'responsable' => '', 'objetivo' => '', 'beneficio' => '',
+            'objetivo' => '', 'beneficio' => '',
         ));
     }
 
@@ -140,7 +140,6 @@ class Iniciativas extends CI_Controller {
         $this->form_validation->set_rules('nombre', 'Nombre', 'trim|required|max_length[160]');
         $this->form_validation->set_rules('departamento_id', 'Departamento', 'in_list[' . implode(',', $deptos) . ']');
         $this->form_validation->set_rules('etapa', 'Etapa', 'required|in_list[' . implode(',', array_keys(ajuste_etiquetas('etapas'))) . ']');
-        $this->form_validation->set_rules('responsable', 'Responsable', 'max_length[100]');
         $this->form_validation->set_rules('objetivo', 'Objetivo', 'max_length[3000]');
         $this->form_validation->set_rules('beneficio', 'Beneficio esperado', 'max_length[1000]');
 
@@ -150,7 +149,7 @@ class Iniciativas extends CI_Controller {
     private function _datos_post()
     {
         $datos = array();
-        foreach (array('nombre', 'departamento_id', 'etapa', 'responsable', 'objetivo', 'beneficio') as $campo)
+        foreach (array('nombre', 'departamento_id', 'etapa', 'objetivo', 'beneficio') as $campo)
         {
             $valor = trim((string) $this->input->post($campo));
             $datos[$campo] = ($valor === '') ? NULL : $valor;
@@ -171,7 +170,6 @@ class Iniciativas extends CI_Controller {
             'i'             => $i,
             'etapas'        => ajuste_etiquetas('etapas'),
             'departamentos' => $this->ajustes_model->get_departamentos(),
-            'personas'      => $this->reuniones_model->get_personas(),
         ));
     }
 

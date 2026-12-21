@@ -1,5 +1,5 @@
 <?php
-// Formulario para crear o editar una iniciativa. Espera: $i, $accion, $editando, $etapas, $departamentos, $personas
+// Formulario para crear o editar una iniciativa. Espera: $i, $accion, $editando, $etapas, $departamentos
 $volver  = $editando ? 'iniciativas/ver/' . $i['id'] : 'iniciativas';
 $errores = validation_errors('<div>', '</div>');
 ?>
@@ -26,11 +26,11 @@ $errores = validation_errors('<div>', '</div>');
 
     <?php echo form_open($accion, array('id' => 'ini-form')); ?>
         <div class="form-grid">
-            <div class="f-4">
+            <div class="f-6">
                 <label class="lbl-epsa" for="nombre">Nombre <span class="req">*</span></label>
                 <input class="input-epsa" type="text" id="nombre" name="nombre" maxlength="160" placeholder="Ej: Digitalizar la solicitud de viáticos" value="<?php echo set_value('nombre', $i['nombre']); ?>">
             </div>
-            <div class="f-2">
+            <div class="f-3">
                 <label class="lbl-epsa" for="etapa">Etapa <span class="req">*</span></label>
                 <select class="input-epsa" id="etapa" name="etapa">
                     <?php foreach ($etapas as $clave => $nombre): ?>
@@ -38,7 +38,6 @@ $errores = validation_errors('<div>', '</div>');
                     <?php endforeach; ?>
                 </select>
             </div>
-
             <div class="f-3">
                 <label class="lbl-epsa" for="departamento_id">Departamento</label>
                 <select class="input-epsa" id="departamento_id" name="departamento_id" data-buscar>
@@ -47,13 +46,6 @@ $errores = validation_errors('<div>', '</div>');
                         <option value="<?php echo $d['id']; ?>" <?php echo set_select('departamento_id', $d['id'], $d['id'] === $i['departamento_id']); ?>><?php echo html_escape($d['nombre']); ?></option>
                     <?php endforeach; ?>
                 </select>
-            </div>
-            <div class="f-3">
-                <label class="lbl-epsa" for="responsable">Responsable</label>
-                <input class="input-epsa" type="text" id="responsable" name="responsable" maxlength="100" list="lista-personas" value="<?php echo set_value('responsable', $i['responsable']); ?>">
-                <datalist id="lista-personas">
-                    <?php foreach ($personas as $n): ?><option value="<?php echo html_escape($n); ?>"><?php endforeach; ?>
-                </datalist>
             </div>
 
             <div class="f-3">
