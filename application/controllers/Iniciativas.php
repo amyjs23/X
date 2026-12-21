@@ -58,14 +58,26 @@ class Iniciativas extends CI_Controller {
         ));
     }
 
+    // Con archivos adjuntos el formulario llega por AJAX: se responde el id y el navegador sube los archivos
     public function crear()
     {
+        $ajax = $this->input->is_ajax_request();
         if (!$this->_validar())
         {
+            if ($ajax)
+            {
+                return $this->_json(array('errores' => validation_errors('<div>', '</div>')), 400);
+            }
             $this->nueva();
             return;
         }
-        redirect('iniciativas/ver/' . $this->iniciativas_model->crear($this->_datos_post()));
+
+        $id = $this->iniciativas_model->crear($this->_datos_post());
+        if ($ajax)
+        {
+            return $this->_json(array('id' => (int) $id, 'url' => site_url('iniciativas/ver/' . $id)));
+        }
+        redirect('iniciativas/ver/' . $id);
     }
 
     // Muestra el formulario y, al enviarlo, guarda los cambios
@@ -149,6 +161,9 @@ class Iniciativas extends CI_Controller {
     private function _formulario($accion, $i)
     {
         $editando = isset($i['id']);
+        $this->load->model('documentos_model');
+        $this->load->helper('documentos');
+
         $this->_mostrar('iniciativas/_form', array(
             'title'         => $editando ? 'Editar iniciativa' : 'Nueva iniciativa',
             'editando'      => $editando,
@@ -158,6 +173,13 @@ class Iniciativas extends CI_Controller {
             'departamentos' => $this->ajustes_model->get_departamentos(),
             'personas'      => $this->reuniones_model->get_personas(),
         ));
+    }
+
+    private function _json($datos, $codigo = 200)
+    {
+        $this->output->set_status_header($codigo)
+                     ->set_content_type('application/json')
+                     ->set_output(json_encode($datos));
     }
 
     private function _mostrar($vista, $data)

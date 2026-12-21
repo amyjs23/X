@@ -24,7 +24,7 @@ $errores = validation_errors('<div>', '</div>');
 
     <?php if ($errores): ?><div class="aviso-error"><?php echo $errores; ?></div><?php endif; ?>
 
-    <?php echo form_open($accion); ?>
+    <?php echo form_open($accion, array('id' => 'ini-form')); ?>
         <div class="form-grid">
             <div class="f-4">
                 <label class="lbl-epsa" for="nombre">Nombre <span class="req">*</span></label>
@@ -65,6 +65,15 @@ $errores = validation_errors('<div>', '</div>');
                 <textarea class="input-epsa" id="beneficio" name="beneficio" rows="4" maxlength="1000" placeholder="Ej: Las solicitudes se aprueban el mismo día y sin papel"><?php echo set_value('beneficio', $i['beneficio']); ?></textarea>
             </div>
         </div>
+
+        <?php if (!$editando): ?>
+            <div class="form-archivos">
+                <span class="lbl-epsa">Archivos de ejemplo o referencia (opcional)</span>
+                <p class="sub">Ideas de otros proyectos, por ejemplo internacionales, que muestren lo que se quiere lograr. Se suben al crear la iniciativa.</p>
+                <?php get_instance()->load->view('documentos/_subir', array('al_guardar' => 'ini-form')); ?>
+            </div>
+        <?php endif; ?>
+
         <div class="form-acciones">
             <button type="submit" class="btn-epsa"><i class="bi <?php echo $editando ? 'bi-check-lg' : 'bi-plus-lg'; ?>"></i> <?php echo $editando ? 'Guardar cambios' : 'Crear iniciativa'; ?></button>
         </div>

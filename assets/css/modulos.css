@@ -321,6 +321,10 @@ textarea.tx-texto { min-height: 300px; line-height: 1.6; }
 .doc-estado { color: var(--text-muted); font-variant-numeric: tabular-nums; }
 .doc-progreso.error .doc-estado { color: #d92b2b; }
 .tareas + .doc-subir { margin-top: 14px; }
+.form-archivos { margin-top: 16px; }
+.form-archivos > .sub { margin: 0 0 8px; }
+.doc-progreso.pendiente .barra-pista { display: none; }
+.doc-progreso.pendiente .doc-estado { display: flex; align-items: center; gap: 8px; }
 .tarea.doc { grid-template-columns: 34px minmax(0, 1fr) auto; gap: 10px; }
 .doc-acciones { display: flex; gap: 4px; }
 .doc-destino { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }

@@ -12,6 +12,8 @@
     var cola  = [];
     var subiendo  = false;
     var problemas = 0;
+    var formulario = document.getElementById(caja.dataset.formulario);   // solo si los archivos esperan a que se guarde
+    var destino    = '';                                                 // página que se abre al terminar
 
     function identificador() {
         return Array.from(crypto.getRandomValues(new Uint8Array(16)), function (b) {
@@ -112,7 +114,24 @@
         }
         subiendo = false;
         // Con errores a la vista no se recarga, para poder leerlos y reintentar
-        if (!problemas) { window.location.reload(); }
+        if (problemas) { return; }
+        if (destino) { window.location.href = destino; } else { window.location.reload(); }
+    }
+
+    // Archivo que todavía no se sube: se puede quitar de la lista
+    function dejarPendiente(item) {
+        var boton = document.createElement('button');
+        boton.type = 'button';
+        boton.className = 'btn-ico';
+        boton.title = 'Quitar';
+        boton.setAttribute('aria-label', 'Quitar ' + item.archivo.name);
+        boton.innerHTML = '<i class="bi bi-x-lg"></i>';
+        boton.addEventListener('click', function () {
+            cola = cola.filter(function (x) { return x !== item; });
+            item.fila.remove();
+        });
+        item.fila.classList.add('pendiente');
+        item.fila.querySelector('.doc-estado').appendChild(boton);
     }
 
     function agregar(archivos) {
@@ -122,8 +141,13 @@
             if (!archivo.size) { marcarError(item, 'Está vacío o es una carpeta.', false); }
             else if (archivo.size > Number(caja.dataset.maximo)) { marcarError(item, 'Pesa demasiado.', false); }
             else { cola.push(item); }
+
+            if (formulario && !destino) {
+                if (cola.indexOf(item) !== -1) { estado(item, legible(archivo.size) + ' '); }
+                dejarPendiente(item);
+            }
         });
-        if (cola.length) { procesar(); }
+        if (cola.length && (!formulario || destino)) { procesar(); }
     }
 
     campo.addEventListener('change', function () { agregar(campo.files); campo.value = ''; });
@@ -139,6 +163,68 @@
     window.addEventListener('beforeunload', function (e) {
         if (subiendo) { e.preventDefault(); e.returnValue = ''; }
     });
+
+    /* ---------- Archivos que esperan a que se guarde un formulario ---------- */
+
+    function legible(bytes) {
+        var unidades = ['B', 'KB', 'MB', 'GB'], n = 0;
+        while (bytes >= 1024 && n < 3) { bytes /= 1024; n++; }
+        return (n ? bytes.toFixed(1) : bytes) + ' ' + unidades[n];
+    }
+
+    function avisar(html) {
+        var aviso = formulario.parentNode.querySelector('.aviso-error');
+        if (!aviso) {
+            aviso = document.createElement('div');
+            aviso.className = 'aviso-error';
+            aviso.setAttribute('role', 'alert');
+            formulario.parentNode.insertBefore(aviso, formulario);
+        }
+        aviso.innerHTML = html;
+        aviso.scrollIntoView({ block: 'center' });
+    }
+
+    if (formulario) {
+        formulario.addEventListener('submit', async function (e) {
+            var boton = formulario.querySelector('[type=submit]');
+            if (destino || boton.disabled) { e.preventDefault(); return; }
+            if (!cola.length) { return; }   // sin archivos se envía normalmente
+            e.preventDefault();
+            boton.disabled = true;
+
+            var res = null, r = null;
+            try {
+                res = await fetch(formulario.action, { method: 'POST', body: new FormData(formulario), headers: { 'X-Requested-With': 'XMLHttpRequest' } });
+                r = await res.json();
+            } catch (err) { r = null; }
+
+            if (!r || !r.id) {
+                boton.disabled = false;
+                avisar((r && r.errores) || 'No se pudo confirmar si se guardó. Revisa la lista antes de intentarlo otra vez.');
+                return;
+            }
+
+            // Ya está creada: quedan solo los archivos, y un enlace para abrirla aunque alguno falle
+            var aviso = formulario.parentNode.querySelector('.aviso-error');
+            if (aviso) { aviso.remove(); }
+            destino = r.url;
+            caja.dataset.iniciativa = r.id;
+            formulario.querySelector('.form-grid').inert = true;
+            var enlace = document.createElement('a');
+            enlace.className = 'btn-epsa btn-ghost';
+            enlace.href = destino;
+            enlace.textContent = 'Ya está creada: abrirla';
+            boton.replaceWith(enlace);
+
+            problemas = 0;
+            document.querySelectorAll('.doc-progreso').forEach(function (fila) {
+                fila.classList.remove('pendiente');
+                if (fila.classList.contains('error')) { fila.remove(); }   // vacíos o demasiado pesados, ya avisados
+            });
+            cola.forEach(function (item) { estado(item, 'En espera'); });
+            procesar();
+        });
+    }
 
     /* ---------- Departamentos (página general) ---------- */
 
