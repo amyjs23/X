@@ -41,7 +41,7 @@ if (!function_exists('depto_icono'))
             'Finanzas'                 => 'bi-cash-coin',
             'Geotecnia'                => 'bi-layers',
             'Gerencia de Proyectos'    => 'bi-diagram-3',
-            'Gestion de Calidad'       => 'bi-patch-check',
+            'Gestión de Calidad'       => 'bi-patch-check',
             'Hidrosanitaria'           => 'bi-droplet',
             'Inteligencia Artificial'  => 'bi-robot',
             'Laboratorio'              => 'bi-eyedropper',
@@ -80,7 +80,7 @@ if (!function_exists('ajuste_etiquetas'))
                 'analisis'   => 'Análisis',
                 'desarrollo' => 'Desarrollo',
                 'piloto'     => 'Piloto',
-                'en_uso'     => 'En uso',
+                'en_uso'     => 'En Uso',
             ),
             // Qué significa cada etiqueta, para quien lee el informe mensual
             'significados' => array(
