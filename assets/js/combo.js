@@ -46,6 +46,7 @@ window.Combo = (function () {
         origen.dataset.combo = '1';
 
         campo.autocomplete = 'off';
+        campo.spellcheck = false;   // nombres de personas y departamentos: el corrector no los conoce
         campo.setAttribute('role', 'combobox');
         campo.setAttribute('aria-autocomplete', 'list');
         campo.setAttribute('aria-controls', id);

@@ -1,10 +1,10 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 ?><!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <meta charset="utf-8">
-<title>404 Page Not Found</title>
+<title>Página no encontrada</title>
 <style type="text/css">
 
 ::selection { background-color: #E13300; color: white; }
@@ -57,8 +57,9 @@ p {
 </head>
 <body>
 	<div id="container">
-		<h1><?php echo $heading; ?></h1>
-		<?php echo $message; ?>
+		<?php // El texto que trae CodeIgniter está en inglés ?>
+		<h1>Página no encontrada</h1>
+		<p>La página que buscas no existe o ya fue eliminada.</p>
 	</div>
 </body>
 </html>

@@ -99,15 +99,15 @@ $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
 
                     <div class="f-2">
                         <label class="lbl-epsa" for="solicitado_por">Solicitado por</label>
-                        <input class="input-epsa" type="text" id="solicitado_por" name="solicitado_por" maxlength="100" value="<?php echo set_value('solicitado_por', $a['solicitado_por']); ?>">
+                        <input class="input-epsa" type="text" id="solicitado_por" name="solicitado_por" maxlength="100" spellcheck="false" value="<?php echo set_value('solicitado_por', $a['solicitado_por']); ?>">
                     </div>
                     <div class="f-2">
                         <label class="lbl-epsa" for="modulo">Módulo / proceso</label>
-                        <input class="input-epsa" type="text" id="modulo" name="modulo" maxlength="120" value="<?php echo set_value('modulo', $a['modulo']); ?>">
+                        <input class="input-epsa" type="text" id="modulo" name="modulo" maxlength="120" spellcheck="false" value="<?php echo set_value('modulo', $a['modulo']); ?>">
                     </div>
                     <div class="f-2">
                         <label class="lbl-epsa" for="responsable">Responsable</label>
-                        <input class="input-epsa" type="text" id="responsable" name="responsable" maxlength="80" value="<?php echo set_value('responsable', $a['responsable']); ?>">
+                        <input class="input-epsa" type="text" id="responsable" name="responsable" maxlength="80" spellcheck="false" value="<?php echo set_value('responsable', $a['responsable']); ?>">
                     </div>
 
                     <div class="f-6">
@@ -133,7 +133,7 @@ $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
                 <div class="form-grid">
                     <div class="f-2">
                         <label class="lbl-epsa" for="autor">Quién escribe <span class="req">*</span></label>
-                        <input class="input-epsa" type="text" id="autor" name="autor" maxlength="100"
+                        <input class="input-epsa" type="text" id="autor" name="autor" maxlength="100" spellcheck="false"
                                value="<?php echo ($metodo === 'nota') ? set_value('autor') : html_escape((string) $a['solicitado_por']); ?>">
                     </div>
                     <div class="f-6">

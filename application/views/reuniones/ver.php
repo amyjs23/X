@@ -231,7 +231,7 @@ $js     = 'assets/js/reunion.js';
     <div class="sug-fila">
         <input type="checkbox" data-campo="incluir" value="1" checked aria-label="Incluir esta asignación">
         <input class="input-epsa" type="text" data-campo="descripcion" maxlength="500" aria-label="Asignación">
-        <input class="input-epsa" type="text" data-campo="responsable" maxlength="100" list="lista-personas" placeholder="Responsable" aria-label="Responsable">
+        <input class="input-epsa" type="text" data-campo="responsable" maxlength="100" spellcheck="false" list="lista-personas" placeholder="Responsable" aria-label="Responsable">
         <input class="input-epsa" type="date" data-campo="fecha" aria-label="Fecha límite">
         <input type="hidden" data-campo="frase">
     </div>

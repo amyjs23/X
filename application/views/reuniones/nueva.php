@@ -83,7 +83,7 @@ $filas = $r['participantes'] ?: array(array('nombre' => '', 'departamento' => NU
             </div>
             <div class="f-2">
                 <label class="lbl-epsa" for="lugar">Lugar o enlace</label>
-                <input class="input-epsa" type="text" id="lugar" name="lugar" maxlength="500" placeholder="Ej: Sala de reuniones, o el enlace de Teams" value="<?php echo set_value('lugar', $r['lugar']); ?>">
+                <input class="input-epsa" type="text" id="lugar" name="lugar" maxlength="500" spellcheck="false" placeholder="Ej: Sala de reuniones, o el enlace de Teams" value="<?php echo set_value('lugar', $r['lugar']); ?>">
             </div>
 
             <div class="f-6">

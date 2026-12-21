@@ -36,15 +36,15 @@
 
             <div class="f-2">
                 <label class="lbl-epsa" for="solicitado_por">Solicitado por</label>
-                <input class="input-epsa" type="text" id="solicitado_por" name="solicitado_por" value="<?php echo set_value('solicitado_por'); ?>">
+                <input class="input-epsa" type="text" id="solicitado_por" name="solicitado_por" spellcheck="false" value="<?php echo set_value('solicitado_por'); ?>">
             </div>
             <div class="f-2">
                 <label class="lbl-epsa" for="modulo">Módulo / proceso</label>
-                <input class="input-epsa" type="text" id="modulo" name="modulo" value="<?php echo set_value('modulo'); ?>">
+                <input class="input-epsa" type="text" id="modulo" name="modulo" spellcheck="false" value="<?php echo set_value('modulo'); ?>">
             </div>
             <div class="f-1">
                 <label class="lbl-epsa" for="responsable">Responsable</label>
-                <input class="input-epsa" type="text" id="responsable" name="responsable" maxlength="80" value="<?php echo set_value('responsable', $previo['responsable']); ?>">
+                <input class="input-epsa" type="text" id="responsable" name="responsable" maxlength="80" spellcheck="false" value="<?php echo set_value('responsable', $previo['responsable']); ?>">
             </div>
             <div class="f-1">
                 <label class="lbl-epsa" for="fecha_limite">Fecha límite</label>
