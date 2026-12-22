@@ -32,6 +32,17 @@ class Ajustes_model extends CI_Model {
         return $this->db->get('ajustes')->result_array();
     }
 
+    // Cuántos ajustes hay en cada estado, para los indicadores de la página Ajustes
+    public function contar_por_estado()
+    {
+        $this->db->select("COALESCE(SUM(estado <> 'completado'), 0) AS abiertos,
+                           COALESCE(SUM(estado = 'pendiente'), 0)   AS pendiente,
+                           COALESCE(SUM(estado = 'en_proceso'), 0)  AS en_proceso,
+                           COALESCE(SUM(estado = 'en_espera'), 0)   AS en_espera,
+                           COALESCE(SUM(estado = 'completado'), 0)  AS completado", FALSE);
+        return array_map('intval', $this->db->get('ajustes')->row_array());
+    }
+
     // Un solo ajuste (para la página de detalle)
     public function get($id)
     {

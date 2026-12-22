@@ -84,6 +84,7 @@ class Ajustes extends CI_Controller {
         $data = array_merge($this->_datos_comunes(), $this->_datos_tareas());
         $data['title']  = 'Ajustes';
         $data['volver'] = 'ajustes/proximos';
+        $data['conteo'] = $this->ajustes_model->contar_por_estado();
 
         $this->_mostrar('ajustes/proximos', $data);
     }
@@ -232,16 +233,39 @@ class Ajustes extends CI_Controller {
         $volver = $this->input->post('volver');
 
         $validos = array('pendiente', 'en_proceso', 'en_espera', 'completado');
-        if ($id > 0 && in_array($estado, $validos, TRUE))
-        {
-            $this->ajustes_model->cambiar_estado($id, $estado);
-        }
+        $ok = ($id > 0 && in_array($estado, $validos, TRUE)
+               && $this->ajustes_model->cambiar_estado($id, $estado));
 
         // Solo se permite volver a pantallas conocidas (evita redirecciones arbitrarias)
         $permitido = in_array($volver, array('ajustes', 'ajustes/proximos'), TRUE)
                   || preg_match('#^ajustes/ver/\d+$#', (string) $volver);
+        $volver = $permitido ? $volver : 'ajustes';
 
-        redirect($permitido ? $volver : 'ajustes');
+        // Cambio desde la lista sin recargar la página: se devuelve la fila para su nuevo sitio
+        // (completados recientes o su grupo de prioridad)
+        if ($this->input->is_ajax_request())
+        {
+            $respuesta = array('ok' => (bool) $ok);
+            $ajuste = $ok ? $this->ajustes_model->get($id) : NULL;
+            if ($ajuste)
+            {
+                $vista = ($ajuste['estado'] === 'completado') ? 'ajustes/_fila_hecha' : 'ajustes/_fila_abierta';
+                $respuesta['prioridad'] = $ajuste['prioridad'];
+                $respuesta['html'] = $this->load->view($vista, array(
+                    't'       => $ajuste,
+                    'estados' => ajuste_etiquetas('estados'),
+                    'volver'  => $volver,
+                ), TRUE);
+            }
+
+            $this->output
+                ->set_status_header($ajuste ? 200 : 400)
+                ->set_content_type('application/json')
+                ->set_output(json_encode($respuesta));
+            return;
+        }
+
+        redirect($volver);
     }
 
     // ---------- Ayudantes internos ----------
@@ -278,7 +302,8 @@ class Ajustes extends CI_Controller {
             'abiertos'    => $abiertos,
             'por_prio'    => $this->_contar_prioridades($abiertos),
             'grupos'      => $this->_agrupar($abiertos),
-            'completados' => $this->ajustes_model->get_completados(8),
+            // "hechos" y no "completados": las vistas de iniciativas usan ese nombre para un número
+            'hechos'      => $this->ajustes_model->get_completados(8),
         );
     }
 

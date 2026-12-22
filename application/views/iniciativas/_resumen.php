@@ -4,7 +4,7 @@
 <section class="card-epsa" id="iniciativas">
     <div class="card-head"><i class="bi bi-rocket-takeoff"></i> Iniciativas
         <?php if ($n_iniciativas): ?>
-            <a class="ver-todos" href="<?php echo site_url('iniciativas'); ?>">Ver todas (<?php echo $n_iniciativas; ?>) <i class="bi bi-chevron-right"></i></a>
+            <a class="ver-todos" href="<?php echo site_url('iniciativas'); ?>">Ver Todas (<?php echo $n_iniciativas; ?>) <i class="bi bi-chevron-right"></i></a>
         <?php endif; ?>
     </div>
 
