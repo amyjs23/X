@@ -19,7 +19,7 @@ class Departamentos extends CI_Controller {
         ));
     }
 
-    // Página de un departamento: módulos, ajustes y actividad
+    // Página de un departamento: ajustes, documentos y actividad
     public function ver($id = 0)
     {
         $depto = $this->_depto_o_404($id);
@@ -27,7 +27,6 @@ class Departamentos extends CI_Controller {
         $data = $this->_datos_base($depto);
         $data['title']     = $depto['nombre'];
         $data['resumen']   = $this->departamentos_model->get_resumen($depto['nombre']);
-        $data['modulos']   = $this->departamentos_model->get_modulos($depto['nombre']);
         $data['ajustes']   = $this->departamentos_model->get_ajustes($depto['nombre']);
         $data['actividad'] = $this->departamentos_model->get_actividad($depto['nombre']);
 
@@ -36,30 +35,6 @@ class Departamentos extends CI_Controller {
         $data['documentos'] = $this->documentos_model->get_de_departamento($depto['nombre']);
 
         $this->_mostrar('departamentos/ver', $data);
-    }
-
-    // Página de un módulo dentro de un departamento: departamentos/modulo/{id}?m=Nombre
-    // (m vacío = ajustes sin módulo asignado)
-    public function modulo($id = 0)
-    {
-        $depto  = $this->_depto_o_404($id);
-        $modulo = trim((string) $this->input->get('m'));
-
-        $ajustes = $this->departamentos_model->get_ajustes($depto['nombre'], $modulo);
-        if (empty($ajustes))
-        {
-            show_404();
-        }
-
-        $data = $this->_datos_base($depto);
-        $data['modulo']        = $modulo;
-        $data['modulo_nombre'] = ($modulo === '') ? 'Sin módulo' : $modulo;
-        $data['title']         = $data['modulo_nombre'] . ' · ' . $depto['nombre'];
-        $data['resumen']       = $this->departamentos_model->get_resumen($depto['nombre'], $modulo);
-        $data['ajustes']       = $ajustes;
-        $data['actividad']     = $this->departamentos_model->get_actividad($depto['nombre'], $modulo);
-
-        $this->_mostrar('departamentos/modulo', $data);
     }
 
     // ---------- Ayudantes internos ----------

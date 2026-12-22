@@ -23,7 +23,7 @@ $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
         <p class="page-subtitle">
             <?php if ($depto): ?>
                 <a class="sub-link" href="<?php echo site_url('departamentos/ver/' . $depto['id']); ?>"><?php echo html_escape($a['departamento']); ?></a>
-                <?php if ($a['modulo']): ?> · <a class="sub-link" href="<?php echo site_url('departamentos/modulo/' . $depto['id']) . '?m=' . rawurlencode($a['modulo']); ?>"><?php echo html_escape($a['modulo']); ?></a><?php endif; ?>
+                <?php if ($a['modulo']): ?> · <?php echo html_escape($a['modulo']); ?><?php endif; ?>
             <?php else: ?>
                 <?php echo html_escape($a['departamento']); ?>
                 <?php if ($a['modulo']): ?> · <?php echo html_escape($a['modulo']); ?><?php endif; ?>

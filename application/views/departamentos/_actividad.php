@@ -23,7 +23,7 @@ foreach ($actividad as $h)
                             <?php echo html_escape($h['titulo']); ?>
                         </a>
                         <?php if ($mostrar_modulo && $h['modulo']): ?>
-                            <a class="act-modulo" href="<?php echo site_url('departamentos/modulo/' . $depto['id']) . '?m=' . rawurlencode($h['modulo']); ?>"><?php echo html_escape($h['modulo']); ?></a>
+                            <span class="act-modulo"><?php echo html_escape($h['modulo']); ?></span>
                         <?php endif; ?>
                     </div>
                     <div class="hist-texto"><?php echo historial_texto($h); ?></div>
