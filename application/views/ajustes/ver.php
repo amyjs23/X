@@ -175,8 +175,8 @@ $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
             <dl class="det-datos">
                 <dt>Estado</dt>
                 <dd>
-                    <?php echo form_open('ajustes/estado', array('class' => 'tarea-form'), array('id' => $a['id'], 'volver' => $volver)); ?>
-                        <select name="estado" class="sel-estado <?php echo $a['estado']; ?>" onchange="this.form.submit()">
+                    <?php echo form_open('ajustes/estado', array('class' => 'tarea-form', 'id' => 'form-estado'), array('id' => $a['id'], 'volver' => $volver, 'detalle' => '1')); ?>
+                        <select name="estado" class="sel-estado <?php echo $a['estado']; ?>" data-actual="<?php echo $a['estado']; ?>">
                             <?php foreach ($estados as $clave => $nombre): ?>
                                 <option value="<?php echo $clave; ?>" <?php echo ($clave === $a['estado']) ? 'selected' : ''; ?>><?php echo $nombre; ?></option>
                             <?php endforeach; ?>
@@ -225,25 +225,13 @@ $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
                 <dd><?php echo $a['responsable'] ? html_escape($a['responsable']) : '<span class="sub">—</span>'; ?></dd>
 
                 <dt>Última actualización</dt>
-                <dd><?php echo $fecha_hora($a['actualizado_en']); ?></dd>
+                <dd id="actualizado-en"><?php echo $fecha_hora($a['actualizado_en']); ?></dd>
             </dl>
         </section>
 
         <section class="card-epsa" id="historial">
             <div class="card-head"><i class="bi bi-clock-history"></i> Historial de cambios</div>
-
-            <?php if (empty($historial)): ?>
-                <p class="vacio">Sin movimientos registrados.</p>
-            <?php else: ?>
-                <ol class="hist">
-                    <?php foreach ($historial as $h): ?>
-                        <li class="hist-item <?php echo $h['tipo']; ?>">
-                            <div class="hist-texto"><?php echo historial_texto($h); ?></div>
-                            <div class="hist-fecha"><?php echo $fecha_hora($h['creado_en']); ?></div>
-                        </li>
-                    <?php endforeach; ?>
-                </ol>
-            <?php endif; ?>
+            <div id="historial-lista"><?php get_instance()->load->view('ajustes/_historial'); ?></div>
         </section>
     </aside>
 </div>
@@ -261,5 +249,43 @@ $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
 
     document.getElementById('btn-editar').addEventListener('click', function () { mostrarEdicion(true); });
     document.getElementById('btn-cancelar').addEventListener('click', function () { mostrarEdicion(false); });
+})();
+
+// Cambiar el estado sin recargar: actualiza el selector, el historial, la última actualización
+// y el estado del formulario de edición (para que "Guardar cambios" no lo devuelva al anterior)
+(function () {
+    var formEstado = document.getElementById('form-estado');
+    var sel = formEstado.querySelector('.sel-estado');
+
+    sel.addEventListener('change', function () {
+        if (!window.fetch) { formEstado.submit(); return; }
+
+        var anterior = sel.getAttribute('data-actual');
+        var nuevo    = sel.value;
+        var datos    = new FormData(formEstado);
+        sel.disabled = true;
+
+        fetch(formEstado.action, {
+            method: 'POST',
+            body: datos,
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+            credentials: 'same-origin'
+        }).then(function (r) {
+            if (!r.ok) { throw new Error(); }
+            return r.json();
+        }).then(function (res) {
+            sel.classList.remove(anterior);
+            sel.classList.add(nuevo);
+            sel.setAttribute('data-actual', nuevo);
+            document.getElementById('estado').value = nuevo;
+            document.getElementById('actualizado-en').textContent = res.actualizado;
+            document.getElementById('historial-lista').innerHTML = res.historial;
+        }).catch(function () {
+            sel.value = anterior;
+            alert('No se pudo cambiar el estado. Inténtalo de nuevo.');
+        }).then(function () {
+            sel.disabled = false;
+        });
+    });
 })();
 </script>

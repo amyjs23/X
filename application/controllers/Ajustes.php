@@ -241,13 +241,20 @@ class Ajustes extends CI_Controller {
                   || preg_match('#^ajustes/ver/\d+$#', (string) $volver);
         $volver = $permitido ? $volver : 'ajustes';
 
-        // Cambio desde la lista sin recargar la página: se devuelve la fila para su nuevo sitio
-        // (completados recientes o su grupo de prioridad)
+        // Cambio sin recargar la página. Desde la lista se devuelve la fila para su nuevo sitio
+        // (completados recientes o su grupo de prioridad); desde el detalle, el historial y la fecha
         if ($this->input->is_ajax_request())
         {
             $respuesta = array('ok' => (bool) $ok);
             $ajuste = $ok ? $this->ajustes_model->get($id) : NULL;
-            if ($ajuste)
+            if ($ajuste && $this->input->post('detalle'))
+            {
+                $respuesta['actualizado'] = date('d/m/Y H:i', strtotime($ajuste['actualizado_en']));
+                $respuesta['historial']   = $this->load->view('ajustes/_historial', array(
+                    'historial' => $this->ajustes_model->get_historial($id),
+                ), TRUE);
+            }
+            elseif ($ajuste)
             {
                 $vista = ($ajuste['estado'] === 'completado') ? 'ajustes/_fila_hecha' : 'ajustes/_fila_abierta';
                 $respuesta['prioridad'] = $ajuste['prioridad'];
