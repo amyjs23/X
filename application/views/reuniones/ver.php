@@ -37,6 +37,7 @@ $js     = 'assets/js/reunion.js';
 <div class="det-layout" id="reunion"
      data-guardar="<?php echo site_url('reuniones/transcripcion/' . $r['id']); ?>"
      data-sugerir="<?php echo site_url('reuniones/sugerir/' . $r['id']); ?>"
+     data-idioma="<?php echo site_url('reuniones/idioma/' . $r['id']); ?>"
      data-base="<?php echo md5((string) $r['transcripcion']); ?>">
 
     <!-- ===== Columna principal ===== -->
@@ -50,6 +51,10 @@ $js     = 'assets/js/reunion.js';
 
             <div class="tx-barra">
                 <button type="button" class="btn-epsa" id="tx-boton"><i class="bi bi-mic-fill"></i> <span>Iniciar transcripción</span></button>
+                <select class="input-epsa tx-idioma" id="tx-idioma" aria-label="Idioma en que se habla" title="Idioma en que se habla en la reunión">
+                    <option value="es" <?php echo ($r['idioma'] !== 'en') ? 'selected' : ''; ?>>Español</option>
+                    <option value="en" <?php echo ($r['idioma'] === 'en') ? 'selected' : ''; ?>>English</option>
+                </select>
                 <span class="tx-grabando" id="tx-grabando" hidden><i></i> Transcribiendo <b id="tx-tiempo">00:00</b></span>
                 <label class="tx-opcion" id="tx-opcion-llamada" hidden>
                     <input type="checkbox" id="tx-llamada" <?php echo ($r['modalidad'] === 'online') ? 'checked' : ''; ?>>

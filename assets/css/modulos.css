@@ -265,6 +265,7 @@ a.cod:hover { text-decoration: underline; }
 .temas li::marker { color: var(--epsa-red); }
 
 .tx-barra { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.tx-barra .tx-idioma { width: auto; min-width: 110px; }
 .tx-guardado { margin-left: auto; font-size: .74rem; font-weight: 500; color: var(--text-muted); }
 .tx-grabando { display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 600; color: var(--epsa-red); }
 .tx-grabando i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: tx-pulso 1.4s ease-in-out infinite; }

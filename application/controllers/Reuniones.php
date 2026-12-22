@@ -122,6 +122,22 @@ class Reuniones extends CI_Controller {
         $this->_json(array('ok' => (bool) $ok, 'base' => md5($texto)), $ok ? 200 : 500);
     }
 
+    // Guarda el idioma en que se transcribe la reunión (JSON)
+    public function idioma($id = 0)
+    {
+        $reunion = $this->_reunion_post($id);
+        $idioma  = $this->input->post('idioma');
+
+        if (!in_array($idioma, array('es', 'en'), TRUE))
+        {
+            $this->_json(array('ok' => FALSE), 400);
+            return;
+        }
+
+        $ok = $this->reuniones_model->guardar_campo($reunion['id'], 'idioma', $idioma);
+        $this->_json(array('ok' => (bool) $ok), $ok ? 200 : 500);
+    }
+
     // Propone asignaciones a partir de la transcripción guardada (JSON)
     public function sugerir($id = 0)
     {

@@ -119,7 +119,7 @@
 
     function arrancarMotor() {
         motor = new Reconocimiento();
-        motor.lang = 'es-DO';
+        motor.lang = ($('tx-idioma').value === 'en') ? 'en-US' : 'es-DO';
         motor.continuous = true;
         motor.interimResults = true;
 
@@ -193,6 +193,7 @@
         boton.querySelector('span').textContent = activa ? 'Detener' : (texto.value ? 'Continuar transcripción' : 'Iniciar transcripción');
         $('tx-grabando').hidden = !activa;
         $('tx-llamada').disabled = activa;
+        $('tx-idioma').disabled = activa;   // el idioma no se cambia a mitad de una sesión
     }
 
     function pintarTiempo() {
@@ -251,6 +252,20 @@
         boton.addEventListener('click', function () { if (activa) { detener(); } else { iniciar(); } });
     }
     pintarBoton();
+
+    // La reunión recuerda en qué idioma se transcribe
+    var idiomaGuardado = $('tx-idioma').value;
+    $('tx-idioma').addEventListener('change', function () {
+        var sel = this;
+        post(pagina.dataset.idioma, { idioma: sel.value }).then(function (res) {
+            if (!res.ok) { throw new Error(res.status); }
+            idiomaGuardado = sel.value;
+            mostrarError('');
+        }).catch(function () {
+            sel.value = idiomaGuardado;
+            mostrarError('No se pudo guardar el idioma. Inténtalo de nuevo.');
+        });
+    });
 
     /* ---------- Asignaciones propuestas ---------- */
 
