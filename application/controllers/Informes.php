@@ -75,7 +75,8 @@ class Informes extends CI_Controller {
         return $meses;
     }
 
-    // Agrega a cada iniciativa su avance: 'total' y 'completados' de sus ajustes
+    // Agrega a cada iniciativa su avance: 'total' y 'completados' de sus ajustes, y 'avance' (%)
+    // como promedio de lo que aporta el estado de cada ajuste (ajuste_avance())
     private function _con_avance($iniciativas, $ajustes)
     {
         foreach ($iniciativas as $n => $i)
@@ -85,8 +86,10 @@ class Informes extends CI_Controller {
             {
                 if ($a['iniciativa_id'] === $i['id']) { $estados[] = $a['estado']; }
             }
-            $iniciativas[$n]['total']       = count($estados);
+            $total = count($estados);
+            $iniciativas[$n]['total']       = $total;
             $iniciativas[$n]['completados'] = count(array_keys($estados, 'completado', TRUE));
+            $iniciativas[$n]['avance']      = $total ? (int) floor(array_sum(array_map('ajuste_avance', $estados)) / $total) : 0;
         }
         return $iniciativas;
     }

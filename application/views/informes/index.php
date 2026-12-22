@@ -70,7 +70,7 @@ $hay_espera    = $en_curso && in_array('en_espera', array_column(array_merge(...
                     </div>
                     <div class="sub"><?php echo $i['departamento'] ? html_escape($i['departamento']) : 'Varios departamentos'; ?></div>
                     <?php if ($i['beneficio']): ?><p><b>Beneficio esperado:</b> <?php echo nl2br(html_escape($i['beneficio'])); ?></p><?php endif; ?>
-                    <?php if ($i['total']) { get_instance()->load->view('iniciativas/_avance', array('total' => $i['total'], 'completados' => $i['completados'])); } ?>
+                    <?php if ($i['total']) { get_instance()->load->view('iniciativas/_avance', array('avance' => $i['avance'], 'total' => $i['total'], 'completados' => $i['completados'])); } ?>
                 </div>
             <?php endforeach; ?>
             <div class="inf-notas">

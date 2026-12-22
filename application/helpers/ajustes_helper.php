@@ -57,6 +57,18 @@ if (!function_exists('depto_icono'))
     }
 }
 
+// Cuánto aporta cada estado al avance de una iniciativa (en %).
+// El avance de la iniciativa es el promedio de sus ajustes.
+if (!function_exists('ajuste_avance'))
+{
+    function ajuste_avance($estado = NULL)
+    {
+        $avance = array('pendiente' => 0, 'en_proceso' => 50, 'en_espera' => 50, 'completado' => 100);
+        if ($estado === NULL) { return $avance; }
+        return isset($avance[$estado]) ? $avance[$estado] : 0;
+    }
+}
+
 // Nombres legibles de estados, prioridades, etapas de una iniciativa y campos
 if (!function_exists('ajuste_etiquetas'))
 {

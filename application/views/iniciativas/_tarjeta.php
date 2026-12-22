@@ -12,5 +12,5 @@
         <i class="bi bi-chevron-right mod-flecha"></i>
     </div>
     <?php if (!empty($mostrar_etapa)): ?><span class="pill etapa <?php echo $i['etapa']; ?>"><?php echo $etapas[$i['etapa']]; ?></span><?php endif; ?>
-    <?php get_instance()->load->view('iniciativas/_avance', array('total' => $i['total'], 'completados' => $i['completados'])); ?>
+    <?php get_instance()->load->view('iniciativas/_avance', array('avance' => $i['avance'], 'total' => $i['total'], 'completados' => $i['completados'])); ?>
 </a>

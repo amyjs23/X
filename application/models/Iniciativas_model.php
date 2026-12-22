@@ -3,7 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
  * Iniciativas: proyectos que agrupan ajustes, reuniones y archivos.
- * El avance sale de sus ajustes: completados / total.
+ * El avance sale de sus ajustes: el promedio de lo que aporta cada estado (ajuste_avance()).
  */
 class Iniciativas_model extends CI_Model {
 
@@ -15,7 +15,7 @@ class Iniciativas_model extends CI_Model {
 
     // ---------- Consultas ----------
 
-    // Todas, en el orden de las etapas, con 'departamento', 'total' y 'completados'
+    // Todas, en el orden de las etapas, con 'departamento', 'total', 'completados' y 'avance' (%)
     public function get_lista()
     {
         $this->_select();
@@ -98,11 +98,21 @@ class Iniciativas_model extends CI_Model {
 
     private function _select()
     {
+        // Lo que aporta cada estado al avance, según ajuste_avance()
+        $this->load->helper('ajustes');
+        $puntos = 'CASE estado';
+        foreach (ajuste_avance() as $estado => $valor)
+        {
+            $puntos .= ' WHEN ' . $this->db->escape($estado) . ' THEN ' . (int) $valor;
+        }
+        $puntos .= ' ELSE 0 END';
+
         $this->db->select('i.*, d.nombre AS departamento, COALESCE(a.total, 0) AS total,
-                           COALESCE(a.completados, 0) AS completados', FALSE);
+                           COALESCE(a.completados, 0) AS completados, COALESCE(a.avance, 0) AS avance', FALSE);
         $this->db->from('iniciativas i');
         $this->db->join('departamentos d', 'd.id = i.departamento_id', 'left');
-        $this->db->join("(SELECT iniciativa_id, COUNT(*) AS total, SUM(estado = 'completado') AS completados
+        $this->db->join("(SELECT iniciativa_id, COUNT(*) AS total, SUM(estado = 'completado') AS completados,
+                                 FLOOR(AVG($puntos)) AS avance
                           FROM ajustes WHERE iniciativa_id IS NOT NULL GROUP BY iniciativa_id) a",
                         'a.iniciativa_id = i.id', 'left', FALSE);
     }

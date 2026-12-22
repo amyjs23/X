@@ -67,7 +67,7 @@
     <aside class="det-side">
         <section class="card-epsa">
             <div class="card-head"><i class="bi bi-info-circle"></i> Resumen</div>
-            <?php get_instance()->load->view('iniciativas/_avance', array('total' => $i['total'], 'completados' => $i['completados'])); ?>
+            <?php get_instance()->load->view('iniciativas/_avance', array('avance' => $i['avance'], 'total' => $i['total'], 'completados' => $i['completados'])); ?>
             <dl class="det-datos">
                 <dt>Etapa</dt>
                 <dd>
