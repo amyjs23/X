@@ -172,6 +172,13 @@ $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
         <section class="card-epsa">
             <div class="card-head"><i class="bi bi-info-circle"></i> Resumen</div>
 
+            <?php // Avance según el estado (ajuste_avance()); la barra se actualiza al cambiar el estado sin recargar ?>
+            <?php $avance = ajuste_avance($a['estado']); ?>
+            <div class="ini-avance" id="avance" data-valores="<?php echo html_escape(json_encode(ajuste_avance())); ?>">
+                <div class="barra-pista"><i class="f-media" id="avance-barra" style="width:<?php echo $avance; ?>%"></i></div>
+                <span><b id="avance-n"><?php echo $avance; ?> %</b> completado</span>
+            </div>
+
             <dl class="det-datos">
                 <dt>Estado</dt>
                 <dd>
@@ -278,6 +285,10 @@ $fecha_hora = function ($dt) { return date('d/m/Y H:i', strtotime($dt)); };
             sel.classList.add(nuevo);
             sel.setAttribute('data-actual', nuevo);
             document.getElementById('estado').value = nuevo;
+            var valores = JSON.parse(document.getElementById('avance').getAttribute('data-valores'));
+            var avance  = valores[nuevo] || 0;
+            document.getElementById('avance-barra').style.width = avance + '%';
+            document.getElementById('avance-n').textContent = avance + ' %';
             document.getElementById('actualizado-en').textContent = res.actualizado;
             document.getElementById('historial-lista').innerHTML = res.historial;
         }).catch(function () {
