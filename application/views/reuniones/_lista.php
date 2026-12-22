@@ -10,7 +10,6 @@
         if ($d = reunion_deptos($r)) { $partes[] = html_escape(implode(', ', $d)); }
         if ($r['hora'])          { $partes[] = substr($r['hora'], 0, 5); }
         if ($r['modalidad'])     { $partes[] = $metodo['nombre']; }
-        if ($r['transcrita'])    { $partes[] = 'Con transcripción'; }
         ?>
         <a class="reu-item t-<?php echo $r['tipo']; ?>" href="<?php echo site_url('reuniones/ver/' . $r['id']); ?>">
             <div class="reu-fecha">

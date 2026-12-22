@@ -27,72 +27,27 @@ $js     = 'assets/js/reunion.js';
     </div>
     <div class="page-header-right">
         <a class="btn-epsa btn-ghost" href="<?php echo site_url('reuniones/editar/' . $r['id']); ?>"><i class="bi bi-pencil"></i> Editar</a>
-        <?php echo form_open('reuniones/borrar/' . $r['id'], array('class' => 'tarea-form', 'data-confirmar' => '¿Eliminar esta reunión? También se borran su transcripción y sus asignaciones. No se puede deshacer.')); ?>
+        <?php echo form_open('reuniones/borrar/' . $r['id'], array('class' => 'tarea-form', 'data-confirmar' => '¿Eliminar esta reunión? También se borran sus asignaciones. No se puede deshacer.')); ?>
             <button type="submit" class="btn-epsa btn-ghost"><i class="bi bi-trash3"></i> Eliminar</button>
         </form>
         <a class="btn-epsa btn-ghost" href="<?php echo site_url('reuniones') . '?semana=' . $r['fecha']; ?>"><i class="bi bi-arrow-left"></i> Calendario</a>
     </div>
 </div>
 
-<div class="det-layout" id="reunion"
-     data-guardar="<?php echo site_url('reuniones/transcripcion/' . $r['id']); ?>"
-     data-sugerir="<?php echo site_url('reuniones/sugerir/' . $r['id']); ?>"
-     data-idioma="<?php echo site_url('reuniones/idioma/' . $r['id']); ?>"
-     data-base="<?php echo md5((string) $r['transcripcion']); ?>">
+<div class="det-layout" id="reunion">
 
     <!-- ===== Columna principal ===== -->
     <div class="det-main">
-
-        <section class="card-epsa" id="transcripcion">
-            <div class="card-head">
-                <i class="bi bi-mic"></i> Transcripción
-                <span class="tx-guardado" id="tx-guardado" role="status"></span>
-            </div>
-
-            <div class="tx-barra">
-                <button type="button" class="btn-epsa" id="tx-boton"><i class="bi bi-mic-fill"></i> <span>Iniciar transcripción</span></button>
-                <select class="input-epsa tx-idioma" id="tx-idioma" aria-label="Idioma en que se habla" title="Idioma en que se habla en la reunión">
-                    <option value="es" <?php echo ($r['idioma'] !== 'en') ? 'selected' : ''; ?>>Español</option>
-                    <option value="en" <?php echo ($r['idioma'] === 'en') ? 'selected' : ''; ?>>English</option>
-                </select>
-                <span class="tx-grabando" id="tx-grabando" hidden><i></i> Transcribiendo <b id="tx-tiempo">00:00</b></span>
-                <label class="tx-opcion" id="tx-opcion-llamada" hidden>
-                    <input type="checkbox" id="tx-llamada" <?php echo ($r['modalidad'] === 'online') ? 'checked' : ''; ?>>
-                    Incluir el audio de la llamada
-                </label>
-            </div>
-
-            <div class="aviso-error" id="tx-error" role="alert" hidden></div>
-
-            <label class="lbl-epsa" for="tx-texto">Lo hablado en la reunión</label>
-            <textarea class="input-epsa tx-texto" id="tx-texto" autocomplete="off" spellcheck="false"
-                      placeholder="El texto aparece aquí mientras hablan. También puedes escribir, corregir o pegar una transcripción de Teams."><?php echo html_escape((string) $r['transcripcion']); ?></textarea>
-            <p class="tx-parcial" id="tx-parcial" aria-hidden="true"></p>
-
-            <p class="tx-nota"><i class="bi bi-info-circle"></i> Avisa a los participantes antes de transcribir. El navegador envía el audio a su servicio de voz (Google o Microsoft) para convertirlo en texto; aquí solo se guarda el texto.</p>
-        </section>
 
         <section class="card-epsa" id="asignaciones">
             <div class="card-head">
                 <i class="bi bi-list-check"></i> Asignaciones
                 <span class="tgrupo-n" id="asig-n"><?php echo $n_pendientes; ?></span>
-                <button type="button" class="chip cab-accion" id="sug-generar"><i class="bi bi-magic"></i> Generar desde la transcripción</button>
             </div>
-
-            <!-- Propuestas sacadas de la transcripción: se revisan antes de agregarlas -->
-            <?php echo form_open('reuniones/asignaciones/' . $r['id'], array('class' => 'sug', 'id' => 'sug', 'data-parcial' => 'asig-lista asig-n', 'hidden' => 'hidden')); ?>
-                <div class="sug-titulo"><b id="sug-titulo"></b> Desmarca las que no apliquen y corrige lo que haga falta.</div>
-                <div id="sug-filas"></div>
-                <div class="form-acciones det-acciones">
-                    <button type="button" class="btn-epsa btn-ghost" id="sug-descartar">Descartar</button>
-                    <button type="submit" class="btn-epsa"><i class="bi bi-plus-lg"></i> Agregar a la lista</button>
-                </div>
-            </form>
-            <p class="vacio" id="sug-vacio" role="status" hidden></p>
 
             <div id="asig-lista">
                 <?php if (empty($asignaciones)): ?>
-                    <p class="vacio">Aún no hay asignaciones. Se proponen solas al detener la transcripción, o agrégalas a mano.</p>
+                    <p class="vacio">Aún no hay asignaciones. Agrégalas abajo.</p>
                 <?php else: ?>
                     <ul class="tareas">
                         <?php foreach ($asignaciones as $a): ?>
@@ -230,16 +185,5 @@ $js     = 'assets/js/reunion.js';
         <?php endif; ?>
     </aside>
 </div>
-
-<!-- Molde de una asignación propuesta; reunion.js reemplaza N por el número de fila -->
-<template id="sug-molde">
-    <div class="sug-fila">
-        <input type="checkbox" data-campo="incluir" value="1" checked aria-label="Incluir esta asignación">
-        <input class="input-epsa" type="text" data-campo="descripcion" maxlength="500" aria-label="Asignación">
-        <input class="input-epsa" type="text" data-campo="responsable" maxlength="100" spellcheck="false" list="lista-personas" placeholder="Responsable" aria-label="Responsable">
-        <input class="input-epsa" type="date" data-campo="fecha" aria-label="Fecha límite">
-        <input type="hidden" data-campo="frase">
-    </div>
-</template>
 
 <script src="<?php echo base_url($js) . '?v=' . filemtime(FCPATH . $js); ?>"></script>

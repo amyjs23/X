@@ -27,7 +27,7 @@ class Reuniones extends CI_Controller {
         $this->_mostrar('reuniones/index', $data);
     }
 
-    // Página de una reunión: datos, temas, transcripción y asignaciones
+    // Página de una reunión: datos, temas y asignaciones
     public function ver($id = 0)
     {
         $reunion = $this->_reunion_o_404($id);
@@ -84,7 +84,7 @@ class Reuniones extends CI_Controller {
         $this->_formulario('reuniones/editar/' . $reunion['id'], $reunion);
     }
 
-    // Elimina la reunión junto con sus personas, transcripción y asignaciones
+    // Elimina la reunión junto con sus personas y asignaciones
     public function borrar($id = 0)
     {
         $reunion = $this->_reunion_post($id);
@@ -102,64 +102,7 @@ class Reuniones extends CI_Controller {
         redirect('reuniones/ver/' . $reunion['id']);
     }
 
-    // Guardado automático de la transcripción (JSON).
-    // 'base' es la huella del texto sobre el que se estaba escribiendo: si no coincide, otra
-    // ventana guardó antes y se rechaza para no borrar lo que ya estaba.
-    public function transcripcion($id = 0)
-    {
-        $reunion = $this->_reunion_post($id);
-
-        $texto  = str_replace(array("\r\n", "\r"), "\n", (string) $this->input->post('texto'));
-        $actual = (string) $reunion['transcripcion'];
-
-        if ($texto !== $actual && $this->input->post('base') !== md5($actual))
-        {
-            $this->_json(array('ok' => FALSE, 'error' => 'conflicto'), 409);
-            return;
-        }
-
-        $ok = $this->reuniones_model->guardar_campo($reunion['id'], 'transcripcion', $texto);
-        $this->_json(array('ok' => (bool) $ok, 'base' => md5($texto)), $ok ? 200 : 500);
-    }
-
-    // Guarda el idioma en que se transcribe la reunión (JSON)
-    public function idioma($id = 0)
-    {
-        $reunion = $this->_reunion_post($id);
-        $idioma  = $this->input->post('idioma');
-
-        if (!in_array($idioma, array('es', 'en'), TRUE))
-        {
-            $this->_json(array('ok' => FALSE), 400);
-            return;
-        }
-
-        $ok = $this->reuniones_model->guardar_campo($reunion['id'], 'idioma', $idioma);
-        $this->_json(array('ok' => (bool) $ok), $ok ? 200 : 500);
-    }
-
-    // Propone asignaciones a partir de la transcripción guardada (JSON)
-    public function sugerir($id = 0)
-    {
-        $reunion = $this->_reunion_post($id);
-        $this->load->library('extractor_asignaciones');
-
-        $propuestas = $this->extractor_asignaciones->extraer(
-            (string) $reunion['transcripcion'], $this->_personas_conocidas($reunion), $reunion['fecha']
-        );
-
-        // Lo que ya se agregó a la lista no se vuelve a proponer
-        $usadas = array_column($this->reuniones_model->get_asignaciones($reunion['id']), 'frase');
-        $nuevas = array();
-        foreach ($propuestas as $p)
-        {
-            if (!in_array($p['frase'], $usadas, TRUE)) { $nuevas[] = $p; }
-        }
-
-        $this->_json(array('ok' => TRUE, 'sugerencias' => $nuevas));
-    }
-
-    // Agrega una o varias asignaciones: item[n][incluir|descripcion|responsable|fecha|frase]
+    // Agrega una o varias asignaciones: item[n][incluir|descripcion|responsable|fecha]
     public function asignaciones($id = 0)
     {
         $reunion = $this->_reunion_post($id);
@@ -177,7 +120,6 @@ class Reuniones extends CI_Controller {
                 'descripcion'  => $descripcion,
                 'responsable'  => $this->_texto($item, 'responsable', 100),
                 'fecha_limite' => $this->_fecha_valida($this->_texto($item, 'fecha', 10)),
-                'frase'        => $this->_texto($item, 'frase', 500),
             );
         }
         $this->reuniones_model->agregar_asignaciones($filas);
@@ -311,13 +253,6 @@ class Reuniones extends CI_Controller {
     {
         $ok = is_string($fecha) && preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $fecha, $m) && checkdate($m[2], $m[3], $m[1]);
         return $ok ? $fecha : NULL;
-    }
-
-    private function _json($datos, $codigo = 200)
-    {
-        $this->output->set_status_header($codigo)
-                     ->set_content_type('application/json')
-                     ->set_output(json_encode($datos));
     }
 
     private function _mostrar($vista, $data)

@@ -33,7 +33,7 @@ $enlace_semana = function ($dias) use ($semanas) {
         <?php foreach ($tipos as $clave => $nombre): ?>
             <span class="t-<?php echo $clave; ?>"><i class="dot"></i> <?php echo $nombre; ?></span>
         <?php endforeach; ?>
-        <?php if (!empty($navegar)): ?><span class="cal-nota">Abre una reunión para ver su detalle y transcribirla.</span><?php endif; ?>
+        <?php if (!empty($navegar)): ?><span class="cal-nota">Abre una reunión para ver su detalle y sus asignaciones.</span><?php endif; ?>
     </div>
 
     <?php foreach ($semanas as $s): ?>
@@ -59,9 +59,7 @@ $enlace_semana = function ($dias) use ($semanas) {
                         <a class="cal-reu t-<?php echo $r['tipo']; ?>" href="<?php echo site_url('reuniones/ver/' . $r['id']); ?>">
                             <span class="cal-reu-hora">
                                 <?php echo $r['hora'] ? substr($r['hora'], 0, 5) : 'Sin hora'; ?>
-                                <?php if ($r['modalidad']): ?><i class="bi <?php echo $metodo['icono']; ?>" title="<?php echo $metodo['nombre']; ?>"></i><?php endif; ?>
-                                <?php if ($r['transcrita']): ?><i class="bi bi-file-text" title="Tiene transcripción"></i><?php endif; ?>
-                            </span>
+                                <?php if ($r['modalidad']): ?><i class="bi <?php echo $metodo['icono']; ?>" title="<?php echo $metodo['nombre']; ?>"></i><?php endif; ?>                            </span>
                             <?php // Lo primero que se lee es con quién y de qué departamento ?>
                             <?php foreach (array_slice($r['participantes'], 0, 3) as $p): ?>
                                 <span class="cal-persona">

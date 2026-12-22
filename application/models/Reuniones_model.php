@@ -151,7 +151,7 @@ class Reuniones_model extends CI_Model {
     // Si la asignación pasó a ajustes, está completada cuando lo esté su ajuste ('ajuste_estado').
     public function get_asignaciones($reunion_id)
     {
-        $this->db->select("s.id, s.reunion_id, s.ajuste_id, s.descripcion, s.responsable, s.fecha_limite, s.frase,
+        $this->db->select("s.id, s.reunion_id, s.ajuste_id, s.descripcion, s.responsable, s.fecha_limite,
                            a.estado AS ajuste_estado, IF(a.id IS NULL, s.completada, a.estado = 'completado') AS completada", FALSE);
         $this->db->from('reuniones_asignaciones s')->join('ajustes a', 'a.id = s.ajuste_id', 'left');
         $this->db->where('s.reunion_id', (int) $reunion_id);
@@ -183,11 +183,10 @@ class Reuniones_model extends CI_Model {
 
     // ---------- Ayudantes internos ----------
 
-    // En las listas no hace falta traer el texto completo de la transcripción
+    // En las listas solo hacen falta los datos que se muestran
     private function _select_lista()
     {
-        $this->db->select('id, tipo, titulo, departamento, fecha, hora, modalidad, lugar,
-                           (transcripcion IS NOT NULL) AS transcrita', FALSE);
+        $this->db->select('id, tipo, titulo, departamento, fecha, hora, modalidad, lugar');
     }
 
     // Agrega a cada reunión su clave 'participantes'; el departamento vacío toma el de la reunión

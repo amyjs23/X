@@ -264,25 +264,6 @@ a.cod:hover { text-decoration: underline; }
          font-size: .86rem; line-height: 1.45; color: var(--text-secondary); overflow-wrap: anywhere; }
 .temas li::marker { color: var(--epsa-red); }
 
-.tx-barra { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
-.tx-barra .tx-idioma { width: auto; min-width: 110px; }
-.tx-guardado { margin-left: auto; font-size: .74rem; font-weight: 500; color: var(--text-muted); }
-.tx-grabando { display: inline-flex; align-items: center; gap: 8px; font-size: .8rem; font-weight: 600; color: var(--epsa-red); }
-.tx-grabando i { width: 9px; height: 9px; border-radius: 50%; background: currentColor; animation: tx-pulso 1.4s ease-in-out infinite; }
-.tx-grabando b { font-variant-numeric: tabular-nums; }
-@keyframes tx-pulso { 50% { opacity: .25; } }
-@media (prefers-reduced-motion: reduce) { .tx-grabando i { animation: none; } }
-.tx-opcion { display: inline-flex; align-items: center; gap: 7px; font-size: .8rem; color: var(--text-secondary); cursor: pointer; }
-.tx-opcion input, .sug-fila input[type=checkbox] { accent-color: var(--epsa-red); width: 16px; height: 16px; margin: 0; }
-textarea.tx-texto { min-height: 300px; line-height: 1.6; }
-.tx-parcial { margin: 8px 2px 0; min-height: 1.4em; font-size: .84rem; font-style: italic; color: var(--text-muted); }
-.tx-nota { margin: 6px 0 0; font-size: .74rem; line-height: 1.5; color: var(--text-muted); }
-
-.sug { background: rgba(230, 57, 70, .04); border: 1px solid rgba(230, 57, 70, .25); border-radius: var(--radius-md);
-       padding: 14px; margin-bottom: 16px; }
-.sug-titulo { font-size: .82rem; color: var(--text-secondary); margin-bottom: 12px; }
-.sug-fila { display: grid; grid-template-columns: auto minmax(0, 1fr) 150px 150px; gap: 8px; align-items: center; margin-bottom: 8px; }
-.sug-fila .input-epsa { background: #fff; padding: 8px 11px; font-size: .82rem; }
 .tarea.asig { grid-template-columns: 34px minmax(0, 1fr) auto auto; }
 .tarea.asig .tarea-titulo { white-space: normal; overflow-wrap: anywhere; }
 .asig-nueva { display: grid; grid-template-columns: minmax(0, 1fr) 150px 150px auto; gap: 8px; margin-top: 14px; }
@@ -420,8 +401,6 @@ a.chip { text-decoration: none; }
     .persona-fila { grid-template-columns: minmax(0, 1fr) auto; }
     .persona-fila .combo + .combo { grid-row: 2; grid-column: 1; }
     .asig-nueva { grid-template-columns: minmax(0, 1fr); }
-    .sug-fila { grid-template-columns: auto minmax(0, 1fr); }
-    .sug-fila > .input-epsa, .sug-fila > .combo { grid-column: 2; }
     .tarea.asig { grid-template-columns: 34px minmax(0, 1fr) auto; }
     .tarea.asig form:last-child { grid-column: 3; grid-row: 1; }
     .cal-nota { margin-left: 0; width: 100%; }
