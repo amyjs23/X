@@ -74,7 +74,8 @@ class Github {
     // Devuelve lo guardado + 'aviso' y 'error'.
     private function _consultar($ruta, $params, $transformar)
     {
-        $clave = 'github_' . $ruta . '_' . md5($this->repo . '|' . json_encode($params));
+        // El "v2" cambia cuando cambia lo que se guarda, para no mostrar copias con el formato anterior
+        $clave = 'github_v3_' . $ruta . '_' . md5($this->repo . '|' . json_encode($params));
 
         $guardado = $this->CI->cache->get($clave);
         if ($guardado !== FALSE)
@@ -147,6 +148,58 @@ class Github {
         return array('datos' => $datos);
     }
 
+    /**
+     * Convierte el cuerpo del commit en puntos: array de array('texto', 'tipo' => 'punto'|'seccion').
+     * Los mensajes se escriben partidos en líneas cortas, así que las líneas se juntan:
+     * - Si el mensaje usa viñetas (-, * o •), cada viñeta es un punto y las líneas sin viñeta que
+     *   le siguen son su continuación. Una línea suelta tras una línea en blanco, con viñetas
+     *   debajo, es el título de una sección.
+     * - Si es prosa, cada frase es un punto: una línea sigue a la anterior salvo que la frase
+     *   haya terminado (. ! ?) y la línea empiece con mayúscula, número, ¿, ¡ o comillas.
+     * Una línea en blanco siempre cierra el punto.
+     */
+    private function _puntos($lineas)
+    {
+        $vineta = '/^[-*•]\s+/u';
+        $lineas = array_values(array_filter(array_map('trim', $lineas), function ($l) {
+            return stripos($l, 'co-authored-by:') !== 0;
+        }));
+        $con_vinetas = (bool) preg_grep($vineta, $lineas);
+
+        $puntos  = array();
+        $abierto = FALSE;   // si la línea siguiente puede continuar el último punto
+        foreach ($lineas as $i => $l)
+        {
+            if ($l === '') { $abierto = FALSE; continue; }
+
+            $es_vineta = (bool) preg_match($vineta, $l);
+            $texto     = preg_replace($vineta, '', $l);
+
+            if ($es_vineta)
+            {
+                $puntos[] = array('texto' => $texto, 'tipo' => 'punto');
+            }
+            elseif ($abierto && $con_vinetas)
+            {
+                $puntos[count($puntos) - 1]['texto'] .= ' ' . $texto;
+            }
+            elseif ($abierto && !(preg_match('/[.!?]$/u', $puntos[count($puntos) - 1]['texto'])
+                                  && preg_match('/^[\p{Lu}\d¿¡"“]/u', $texto)))
+            {
+                $puntos[count($puntos) - 1]['texto'] .= ' ' . $texto;
+            }
+            else
+            {
+                $siguiente = isset($lineas[$i + 1]) ? $lineas[$i + 1] : '';
+                $seccion   = !$abierto && $con_vinetas && preg_match($vineta, $siguiente);
+                $puntos[]  = array('texto' => $texto, 'tipo' => $seccion ? 'seccion' : 'punto');
+                if ($seccion) { continue; }   // el título no se continúa
+            }
+            $abierto = TRUE;
+        }
+        return $puntos;
+    }
+
     // Solo lo que se muestra: sha, fecha local, título, líneas de detalle y enlace
     private function _limpiar($lista)
     {
@@ -157,13 +210,7 @@ class Github {
 
             $lineas = preg_split('/\R/', trim($c['commit']['message']));
             $titulo = array_shift($lineas);
-            $detalle = array();
-            foreach ($lineas as $l)
-            {
-                $l = trim($l);
-                if ($l === '' || stripos($l, 'co-authored-by:') === 0) { continue; }
-                $detalle[] = preg_replace('/^[-*•]\s*/u', '', $l);
-            }
+            $detalle = $this->_puntos($lineas);
 
             $fecha = $c['commit']['author']['date'];
             $commits[] = array(

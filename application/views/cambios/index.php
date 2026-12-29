@@ -57,7 +57,7 @@ $enlace = function ($pagina, $autor) {
                             <details class="cambio-detalle">
                                 <summary>Ver detalle</summary>
                                 <ul>
-                                    <?php foreach ($c['detalle'] as $l): ?><li><?php echo html_escape($l); ?></li><?php endforeach; ?>
+                                    <?php foreach ($c['detalle'] as $p): ?><li<?php echo $p['tipo'] === 'seccion' ? ' class="cambio-seccion"' : ''; ?>><?php echo html_escape($p['texto']); ?></li><?php endforeach; ?>
                                 </ul>
                             </details>
                         <?php endif; ?>
