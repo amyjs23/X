@@ -33,6 +33,8 @@ $enlace_semana = function ($dias) use ($semanas) {
         <?php foreach ($tipos as $clave => $nombre): ?>
             <span class="t-<?php echo $clave; ?>"><i class="dot"></i> <?php echo $nombre; ?></span>
         <?php endforeach; ?>
+        <span class="cal-ley-feriado"><i class="dot"></i> Feriado</span>
+        <span class="cal-ley-especial"><i class="dot"></i> Horario especial</span>
         <?php if (!empty($navegar)): ?><span class="cal-nota">Abre una reunión para ver su detalle y sus asignaciones.</span><?php endif; ?>
     </div>
 
@@ -44,8 +46,11 @@ $enlace_semana = function ($dias) use ($semanas) {
                 <?php
                 if (!$con_finde && date('N', strtotime($dia)) > 5) { continue; }
                 $clase = ($dia === $hoy) ? 'hoy' : (($dia < $hoy) ? 'pasado' : '');
+                $feriado = dia_feriado_rd($dia);
+                if ($feriado) { $clase .= ' ' . $feriado['tipo']; }
                 ?>
-                <div class="cal-dia <?php echo $clase; ?> <?php echo $lista ? '' : 'libre'; ?>">
+                <div class="cal-dia <?php echo $clase; ?> <?php echo $lista ? '' : 'libre'; ?>"
+                     <?php if ($feriado): ?>title="<?php echo html_escape($feriado['nombre'] . ': ' . $feriado['nota']); ?>"<?php endif; ?>>
                     <div class="cal-dia-head">
                         <span><?php echo dia_corto($dia); ?> <b><?php echo date('j', strtotime($dia)); ?></b><?php if ($dia === $hoy): ?> <em>Hoy</em><?php endif; ?></span>
                         <?php if ($dia >= $hoy): ?>
@@ -53,6 +58,14 @@ $enlace_semana = function ($dias) use ($semanas) {
                                title="Programar una reunión este día" aria-label="Programar una reunión el <?php echo mb_strtolower(fecha_larga($dia)); ?>"><i class="bi bi-plus-lg"></i></a>
                         <?php endif; ?>
                     </div>
+
+                    <?php if ($feriado): ?>
+                        <span class="cal-feriado">
+                            <i class="bi <?php echo $feriado['tipo'] === 'feriado' ? 'bi-flag' : 'bi-clock-history'; ?>"></i>
+                            <span><?php echo html_escape($feriado['nombre']); ?>
+                                <small><?php echo $feriado['tipo'] === 'feriado' ? 'Feriado' : 'Horario especial'; ?></small></span>
+                        </span>
+                    <?php endif; ?>
 
                     <?php foreach ($lista as $r): ?>
                         <?php $metodo = reunion_modalidad($r['modalidad']); ?>

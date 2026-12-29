@@ -57,6 +57,17 @@
            color: var(--text-muted); text-decoration: none; transition: var(--transition-normal); }
 .cal-mas:hover { background: rgba(230, 57, 70, .1); color: var(--epsa-red); }
 
+/* Feriados (rayado ámbar: lo más probable es que no se trabaje) y días con horario especial */
+.cal-dia.feriado { background: repeating-linear-gradient(135deg, #fdf1dc 0 8px, #fae6c3 8px 16px); }
+.cal-dia.especial { background: #fef8ec; border: 1px dashed #f0c27a; }
+.cal-dia.hoy.feriado, .cal-dia.hoy.especial { border: 1px solid var(--epsa-red); }
+.cal-feriado { display: flex; align-items: flex-start; gap: 6px; padding: 5px 8px; border-radius: 6px;
+               background: rgba(255, 255, 255, .75); color: #a35d00; font-size: .76rem; font-weight: 600; line-height: 1.3; }
+.cal-feriado small { display: block; font-size: .66rem; font-weight: 700; letter-spacing: .04em;
+                     text-transform: uppercase; color: #c98a2c; }
+.cal-ley-feriado .dot { background: repeating-linear-gradient(135deg, #f6c46f 0 3px, #fae6c3 3px 6px); }
+.cal-ley-especial .dot { background: #fef8ec; border: 1px dashed #e0a54b; }
+
 .cal-reu { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; background: #fff;
            border: 1px solid var(--border-color); border-left: 4px solid var(--tc); border-radius: 8px;
            color: inherit; text-decoration: none; transition: var(--transition-normal); }
