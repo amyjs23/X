@@ -7,6 +7,7 @@ $pestanas = array(
     'reuniones'     => array('Reuniones',     'bi-calendar3',    'reuniones'),
     'departamentos' => array('Departamentos', 'bi-building',     'departamentos'),
     'documentos'    => array('Documentos',    'bi-folder2-open',         'documentos'),
+    'cambios'       => array('Cambios',       'bi-git',          'cambios'),
 );
 
 $activa = strtolower(get_instance()->router->fetch_class());

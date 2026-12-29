@@ -107,6 +107,31 @@ a.reu-item:hover { box-shadow: 0 4px 14px rgba(20, 21, 26, .07); border-color: v
 textarea.input-epsa { min-height: 96px; resize: vertical; }
 
 /* =========================================================
+   Historial de cambios (commits de GitHub)
+   ========================================================= */
+.cambios-nota { margin-left: auto; font-size: .74rem; font-weight: 500; color: var(--text-muted); }
+.cambios-aviso { display: flex; gap: 8px; align-items: center; padding: 8px 12px; border-radius: var(--radius-md);
+                 background: #fef8ec; color: #a35d00; font-size: .82rem; }
+.cambios { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.cambio { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; gap: 12px; align-items: start;
+          padding: 9px 14px; background: #fff; border: 1px solid var(--border-color);
+          border-left: 4px solid #94a3b8; border-radius: var(--radius-md); }
+.cambio-fecha { font-size: .74rem; font-weight: 700; color: var(--text-muted); padding-top: 2px; white-space: nowrap; }
+.cambio-titulo { font-weight: 600; overflow-wrap: anywhere; }
+.cambio-detalle summary { cursor: pointer; font-size: .74rem; color: var(--text-secondary); margin-top: 3px; }
+.cambio-detalle ul { margin: 6px 0 0; padding-left: 18px; font-size: .8rem; color: var(--text-secondary); line-height: 1.5; }
+.cambio-sha { font-family: ui-monospace, Consolas, monospace; font-size: .72rem; color: var(--text-muted);
+              text-decoration: none; padding: 2px 7px; border-radius: 6px; background: #f1f2f6; }
+.cambio-sha:hover { color: var(--epsa-red); background: rgba(230, 57, 70, .1); }
+.cambio-sha:focus-visible { outline: 2px solid var(--epsa-red); outline-offset: 1px; }
+.cambios-paginas { display: flex; justify-content: space-between; margin-top: 14px; }
+.cambios-paginas a { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; font-weight: 600;
+                     color: var(--text-secondary); text-decoration: none; }
+.cambios-paginas a:last-child { margin-left: auto; }
+.cambios-paginas a:hover { color: var(--epsa-red); }
+.cambios-paginas .bi { font-size: .65rem; }
+
+/* =========================================================
    Lista de pendientes
    ========================================================= */
 .tgrupo { margin-bottom: 20px; }

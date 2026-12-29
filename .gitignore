@@ -33,3 +33,6 @@ user_guide_src/cilexer/pycilexer.egg-info/*
 
 # Documentos subidos por los usuarios
 application/documentos/
+
+# Token de GitHub para el historial de cambios
+application/config/github_token.php
