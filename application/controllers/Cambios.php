@@ -17,7 +17,10 @@ class Cambios extends CI_Controller {
     public function index()
     {
         $pagina = max(1, (int) $this->input->get('pagina'));
-        $r = $this->github->commits($pagina);
+        $autor  = $this->input->get('autor');
+        if (!is_string($autor) || !preg_match('/^[A-Za-z0-9-]{1,39}\z/', $autor)) { $autor = NULL; }   // usuario de GitHub
+
+        $r = $this->github->commits($pagina, $autor);
 
         $meses = array();
         foreach ($r['commits'] as $c)
@@ -29,6 +32,8 @@ class Cambios extends CI_Controller {
             'title'   => 'Historial de cambios',
             'meses'   => $meses,
             'pagina'  => $pagina,
+            'autor'   => $autor,
+            'personas' => $this->github->personas(),
             'hay_mas' => $r['hay_mas'],
             'aviso'   => $r['aviso'],
             'error'   => $r['error'],

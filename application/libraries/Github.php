@@ -35,10 +35,46 @@ class Github {
      * Una página de commits, del más reciente al más antiguo.
      * Devuelve array('commits' => [...], 'hay_mas' => bool, 'aviso' => string|NULL, 'error' => string|NULL)
      */
-    public function commits($pagina = 1)
+    // $autor: usuario de GitHub para ver solo sus cambios (NULL = todos)
+    public function commits($pagina = 1, $autor = NULL)
     {
-        $pagina = max(1, (int) $pagina);
-        $clave  = 'github_commits_' . md5($this->repo . '|' . $this->rama) . '_' . $pagina;
+        $params = array('sha' => $this->rama, 'per_page' => self::POR_PAGINA, 'page' => max(1, (int) $pagina));
+        if ($autor) { $params['author'] = $autor; }
+
+        $r = $this->_consultar('commits', $params, function ($datos) {
+            return array(
+                'commits' => $this->_limpiar($datos),
+                'hay_mas' => count($datos) === self::POR_PAGINA,
+            );
+        });
+        return $r + array('commits' => array(), 'hay_mas' => FALSE);
+    }
+
+    /**
+     * Quienes han hecho cambios en el repositorio, de más a menos commits:
+     * array de array('usuario', 'avatar', 'total'). Si falla, un array vacío (el filtro no se muestra).
+     */
+    public function personas()
+    {
+        $r = $this->_consultar('contributors', array('per_page' => 100), function ($datos) {
+            $personas = array();
+            foreach ($datos as $p)
+            {
+                if (empty($p['login']) || (isset($p['type']) && $p['type'] === 'Bot')) { continue; }
+                $personas[] = array('usuario' => $p['login'], 'avatar' => $p['avatar_url'], 'total' => (int) $p['contributions']);
+            }
+            return array('personas' => $personas);
+        });
+        return isset($r['personas']) ? $r['personas'] : array();
+    }
+
+    // ---------- Internos ----------
+
+    // Pide /repos/{repo}/{ruta} pasando por la caché; $transformar convierte la respuesta en lo que se guarda.
+    // Devuelve lo guardado + 'aviso' y 'error'.
+    private function _consultar($ruta, $params, $transformar)
+    {
+        $clave = 'github_' . $ruta . '_' . md5($this->repo . '|' . json_encode($params));
 
         $guardado = $this->CI->cache->get($clave);
         if ($guardado !== FALSE)
@@ -46,7 +82,7 @@ class Github {
             return $guardado + array('aviso' => NULL, 'error' => NULL);
         }
 
-        $respuesta = $this->_pedir($pagina);
+        $respuesta = $this->_pedir($ruta, $params);
         if (isset($respuesta['error']))
         {
             $copia = $this->CI->cache->get($clave . '_copia');
@@ -54,32 +90,25 @@ class Github {
             {
                 return $copia + array('aviso' => 'No se pudo consultar GitHub (' . $respuesta['error'] . '). Se muestra la última copia guardada.', 'error' => NULL);
             }
-            return array('commits' => array(), 'hay_mas' => FALSE, 'aviso' => NULL, 'error' => $respuesta['error']);
+            return array('aviso' => NULL, 'error' => $respuesta['error']);
         }
 
-        $datos = array(
-            'commits' => $this->_limpiar($respuesta['datos']),
-            'hay_mas' => count($respuesta['datos']) === self::POR_PAGINA,
-        );
+        $datos = $transformar($respuesta['datos']);
         $this->CI->cache->save($clave, $datos, max(1, $this->minutos) * 60);
         $this->CI->cache->save($clave . '_copia', $datos, 30 * 24 * 3600);
 
         return $datos + array('aviso' => NULL, 'error' => NULL);
     }
 
-    // ---------- Internos ----------
-
     // array('datos' => [...]) o array('error' => 'mensaje')
-    private function _pedir($pagina)
+    private function _pedir($ruta, $params)
     {
         if (!function_exists('curl_init'))
         {
             return array('error' => 'la extensión curl de PHP no está activa');
         }
 
-        $url = 'https://api.github.com/repos/' . $this->repo . '/commits?' . http_build_query(array(
-            'sha' => $this->rama, 'per_page' => self::POR_PAGINA, 'page' => $pagina,
-        ));
+        $url = 'https://api.github.com/repos/' . $this->repo . '/' . $ruta . '?' . http_build_query($params);
         $cabeceras = array(
             'Accept: application/vnd.github+json',
             'X-GitHub-Api-Version: 2022-11-28',
@@ -107,7 +136,7 @@ class Github {
         if ($codigo === 404) { return array('error' => 'no se encontró el repositorio o la rama; si es privado, falta el token'); }
         if ($codigo === 401) { return array('error' => 'el token de GitHub no es válido'); }
         if ($codigo === 403 || $codigo === 429) { return array('error' => 'GitHub limitó las consultas por un rato'); }
-        if ($codigo === 409) { return array('datos' => array()); }   // repositorio vacío
+        if ($codigo === 409 || $codigo === 204) { return array('datos' => array()); }   // repositorio vacío
 
         $datos = json_decode($cuerpo, TRUE);
         if ($codigo !== 200 || !is_array($datos))
@@ -143,6 +172,10 @@ class Github {
                 'titulo'  => $titulo,
                 'detalle' => $detalle,
                 'url'     => $c['html_url'],
+                // Cuenta de GitHub de quien lo hizo; si su correo no está ligado a una cuenta, solo el nombre
+                'usuario' => !empty($c['author']['login']) ? $c['author']['login'] : NULL,
+                'autor'   => !empty($c['author']['login']) ? $c['author']['login'] : $c['commit']['author']['name'],
+                'avatar'  => !empty($c['author']['avatar_url']) ? $c['author']['avatar_url'] : NULL,
             );
         }
         return $commits;
